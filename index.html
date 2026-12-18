@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6f2948">
+  <meta name="description" content="Your private nutrition and fitness companion.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>FitMamacita</title>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">YOUR BODY. YOUR GOALS. YOUR RULES.</p>
+      <h1>Fit<span>Mamacita</span></h1>
+    </div>
+    <button id="installBtn" class="button button-light" hidden>Install app</button>
+  </header>
+
+  <main>
+    <section class="hero card">
+      <div>
+        <p class="eyebrow">YOUR WEEK AT A GLANCE</p>
+        <h2 id="weekLabel">This week</h2>
+        <p class="muted">Monday – Sunday</p>
+      </div>
+      <div class="week-nav">
+        <button id="prevWeek" aria-label="Previous week">‹</button>
+        <button id="thisWeek">This week</button>
+        <button id="nextWeek" aria-label="Next week">›</button>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat card">
+        <div class="stat-heading"><span>Calories</span><span>🔥</span></div>
+        <strong id="weekCalories">0</strong><small id="calorieTarget">of 11,200 kcal</small>
+        <div class="progress"><i id="calorieProgress"></i></div>
+      </article>
+      <article class="stat card">
+        <div class="stat-heading"><span>Protein</span><span>💪</span></div>
+        <strong id="weekProtein">0 g</strong><small id="proteinTarget">of 840 g</small>
+        <div class="progress"><i id="proteinProgress"></i></div>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><h2>Daily overview</h2><span class="pill">Mon–Sun</span></div>
+      <div id="dailyOverview" class="daily-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><h2>Log a meal</h2><span class="sparkle">✦</span></div>
+      <form id="mealForm">
+        <label>What did you eat?
+          <input id="foodName" required maxlength="120" placeholder="e.g. Salmon, potatoes and carrots">
+        </label>
+        <div class="form-grid">
+          <label>Meal
+            <select id="mealType">
+              <option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option>
+            </select>
+          </label>
+          <label>Date
+            <input id="mealDate" type="date" required>
+          </label>
+          <label>Time eaten
+            <input id="mealTime" type="time" required>
+          </label>
+          <label>Calories (kcal)
+            <input id="mealCalories" type="number" min="0" step="1" required placeholder="450">
+          </label>
+          <label>Protein (g)
+            <input id="mealProtein" type="number" min="0" step="0.1" required placeholder="35">
+          </label>
+        </div>
+        <label class="check-row"><input id="estimated" type="checkbox"> These nutrition values are estimates</label>
+        <button class="button button-primary" type="submit">＋ Add meal</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><h2>Food diary</h2><span id="entryCount" class="pill">0 entries</span></div>
+      <div id="mealList" class="meal-list"><p class="empty">No meals logged for this week yet.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><h2>Progress & activity</h2></div>
+      <form id="weightForm" class="inline-form">
+        <label>Weight (kg)<input id="weightValue" type="number" min="0" max="500" step="0.1" placeholder="76.0" required></label>
+        <label>Date<input id="weightDate" type="date" required></label>
+        <button class="button button-secondary" type="submit">Save weight</button>
+      </form>
+      <p id="latestWeight" class="muted small">No weight entries yet.</p>
+      <div class="divider"></div>
+      <form id="workoutForm" class="inline-form">
+        <label>Workout<input id="workoutName" maxlength="100" placeholder="Strength + StairMaster" required></label>
+        <label>Date<input id="workoutDate" type="date" required></label>
+        <button class="button button-secondary" type="submit">Log workout</button>
+      </form>
+      <div id="workoutList" class="simple-list"></div>
+    </section>
+
+    <section class="card privacy-card">
+      <div class="section-title"><h2>Your data</h2><span>🔐</span></div>
+      <p class="muted">Your diary is saved in this browser on this device. It is not sent to FitMamacita or a database server. Export a backup regularly, especially before changing or clearing your browser.</p>
+      <div class="button-row">
+        <button id="exportBtn" class="button button-secondary">Export backup</button>
+        <label class="button button-light file-button">Import backup<input id="importFile" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <p id="backupStatus" class="small muted" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer><p>FitMamacita · Private by design · Your data stays yours</p></footer>
+  <script src="app.js"></script>
+</body>
+</html>
