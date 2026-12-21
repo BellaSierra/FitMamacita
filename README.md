@@ -4,6 +4,7 @@ A free, local-first Progressive Web App (PWA) starter for Android and desktop.
 
 ## What this first version does
 - Logs meals with date, exact eating time, meal category, calories, protein and an estimate flag.
+- Includes an offline ingredient estimator for a limited list of common foods (German and English names); estimates must be reviewed.
 - Calculates Monday–Sunday calorie and protein totals.
 - Shows daily totals for the selected week.
 - Logs weight and workouts.
@@ -17,7 +18,7 @@ A free, local-first Progressive Web App (PWA) starter for Android and desktop.
 - Local records do not automatically sync between your Android phone and computer.
 - Export backups regularly. Browser storage can be cleared, and local data is not a substitute for a backup.
 - OneDrive sync is **not implemented yet**. It will require Microsoft sign-in and Graph API permissions. We should add it as a separate, optional step after testing the local app.
-- AI photo recognition and voice transcription are **not implemented**. Avoid entering data into external AI services unless you choose to do so.
+- AI photo recognition, voice transcription and cloud AI parsing are **not implemented**. The ingredient estimator is a small offline lookup, not AI. Avoid entering data into external AI services unless you choose to do so.
 
 ## Run locally
 Because service workers require HTTPS or localhost, use a local development server rather than opening `index.html` directly. For example, with Python installed:
@@ -46,3 +47,9 @@ Then open `http://localhost:8000`.
 2. Add editing of existing entries and a more complete history view.
 3. Add optional encrypted OneDrive backup/sync using Microsoft Graph and the app-folder permission.
 4. Add optional AI food estimation only after choosing a privacy-conscious workflow.
+
+
+## AI meal estimation (Groq)
+This version sends only the meal description typed into the AI box to the FitMamacita Cloudflare Worker. The worker calls Groq; the diary remains stored locally in IndexedDB. AI results are estimates and must be reviewed before saving. The app falls back to the small offline food list if the AI service is unavailable.
+
+Worker endpoint configured in app.js: https://fitmamacita-ai.isabellaegli.workers.dev

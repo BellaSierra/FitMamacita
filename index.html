@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#6f2948">
   <meta name="description" content="Your private nutrition and fitness companion.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="styles.css">
   <title>FitMamacita</title>
 </head>
@@ -21,39 +21,15 @@
   </header>
 
   <main>
-    <section class="hero card">
-      <div>
-        <p class="eyebrow">YOUR WEEK AT A GLANCE</p>
-        <h2 id="weekLabel">This week</h2>
-        <p class="muted">Monday – Sunday</p>
-      </div>
-      <div class="week-nav">
-        <button id="prevWeek" aria-label="Previous week">‹</button>
-        <button id="thisWeek">This week</button>
-        <button id="nextWeek" aria-label="Next week">›</button>
-      </div>
-    </section>
-
-    <section class="stats-grid">
-      <article class="stat card">
-        <div class="stat-heading"><span>Calories</span><span>🔥</span></div>
-        <strong id="weekCalories">0</strong><small id="calorieTarget">of 11,200 kcal</small>
-        <div class="progress"><i id="calorieProgress"></i></div>
-      </article>
-      <article class="stat card">
-        <div class="stat-heading"><span>Protein</span><span>💪</span></div>
-        <strong id="weekProtein">0 g</strong><small id="proteinTarget">of 840 g</small>
-        <div class="progress"><i id="proteinProgress"></i></div>
-      </article>
-    </section>
-
-    <section class="card">
-      <div class="section-title"><h2>Daily overview</h2><span class="pill">Mon–Sun</span></div>
-      <div id="dailyOverview" class="daily-list"></div>
-    </section>
-
     <section class="card">
       <div class="section-title"><h2>Log a meal</h2><span class="sparkle">✦</span></div>
+      <div class="smart-entry">
+        <label for="quickMealText">Describe your meal</label>
+        <textarea id="quickMealText" rows="2" placeholder="e.g. 150 g Kartoffeln, 120 g Lachs und 100 g Karotten"></textarea>
+        <button id="estimateMealBtn" class="button button-secondary" type="button">✦ Estimate ingredients</button>
+        <p class="muted small">AI-powered estimates via Groq. Requires an internet connection; basic offline estimates remain available if AI is unavailable.</p>
+        <div id="estimateResults" class="estimate-results" aria-live="polite"></div>
+      </div>
       <form id="mealForm">
         <label>What did you eat?
           <input id="foodName" required maxlength="120" placeholder="e.g. Salmon, potatoes and carrots">
@@ -85,6 +61,37 @@
     <section class="card">
       <div class="section-title"><h2>Food diary</h2><span id="entryCount" class="pill">0 entries</span></div>
       <div id="mealList" class="meal-list"><p class="empty">No meals logged for this week yet.</p></div>
+    </section>
+
+    <section class="hero card">
+      <div>
+        <p class="eyebrow">YOUR WEEK AT A GLANCE</p>
+        <h2 id="weekLabel">This week</h2>
+        <p class="muted">Monday – Sunday</p>
+      </div>
+      <div class="week-nav">
+        <button id="prevWeek" aria-label="Previous week">‹</button>
+        <button id="thisWeek">This week</button>
+        <button id="nextWeek" aria-label="Next week">›</button>
+      </div>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat card">
+        <div class="stat-heading"><span>Calories</span><span>🔥</span></div>
+        <strong id="weekCalories">0</strong><small id="calorieTarget">of 11,200 kcal</small>
+        <div class="progress"><i id="calorieProgress"></i></div>
+      </article>
+      <article class="stat card">
+        <div class="stat-heading"><span>Protein</span><span>💪</span></div>
+        <strong id="weekProtein">0 g</strong><small id="proteinTarget">of 840 g</small>
+        <div class="progress"><i id="proteinProgress"></i></div>
+      </article>
+    </section>
+
+    <section class="card">
+      <div class="section-title"><h2>Daily overview</h2><span class="pill">Mon–Sun</span></div>
+      <div id="dailyOverview" class="daily-list"></div>
     </section>
 
     <section class="card">

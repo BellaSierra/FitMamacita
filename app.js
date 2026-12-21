@@ -1,4 +1,5 @@
 const DB_NAME = "fitmamacita-db";
+const AI_ENDPOINT = "https://fitmamacita-ai.isabellaegli.workers.dev";
 const DB_VERSION = 1;
 let db;
 let currentWeekOffset = 0;
@@ -79,6 +80,84 @@ async function render() {
   $("workoutList").innerHTML = recentWorkouts.map(w=>`<div class="meal-item"><div><strong>${escapeHTML(w.name)}</strong><div class="meal-meta">${fmtDate(w.date,{weekday:"short",day:"numeric",month:"short"})}</div></div><button class="delete-btn" data-delete-workout="${w.id}">Delete</button></div>`).join("") || `<p class="empty">No workouts logged this week.</p>`;
 }
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+
+// Offline-first food estimator. Values are approximate per 100 g/ml and intentionally
+// limited to common foods; unknown ingredients are never silently guessed.
+const FOOD_DB = [
+  {keys:["kartoffeln","kartoffel","potatoes","potato"],name:"Potatoes",kcal:77,protein:2},
+  {keys:["lachs","salmon"],name:"Salmon",kcal:208,protein:20.4},
+  {keys:["karotten","karotte","möhren","möhre","carrots","carrot"],name:"Carrots",kcal:41,protein:0.9},
+  {keys:["tofu"],name:"Tofu",kcal:144,protein:17.3},
+  {keys:["crevetten","shrimp","shrimps","garnelen"],name:"Shrimp",kcal:99,protein:24},
+  {keys:["ei","eier","egg","eggs"],name:"Egg",kcal:143,protein:12.6},
+  {keys:["skyr"],name:"Skyr",kcal:63,protein:11},
+  {keys:["feta"],name:"Feta",kcal:265,protein:14.2},
+  {keys:["avocado"],name:"Avocado",kcal:160,protein:2},
+  {keys:["gurke","gurken","cucumber"],name:"Cucumber",kcal:15,protein:0.7},
+  {keys:["brokkoli","broccoli"],name:"Broccoli",kcal:34,protein:2.8},
+  {keys:["reis","rice"],name:"Rice (cooked)",kcal:130,protein:2.7},
+  {keys:["nudeln","pasta"],name:"Pasta (cooked)",kcal:158,protein:5.8},
+  {keys:["haferflocken","oats","oatmeal"],name:"Oats",kcal:389,protein:16.9},
+  {keys:["tomaten","tomate","tomato","tomatoes"],name:"Tomato",kcal:18,protein:0.9},
+  {keys:["zwiebel","zwiebeln","onion","onions"],name:"Onion",kcal:40,protein:1.1},
+  {keys:["paprika","peperoni","bell pepper"],name:"Bell pepper",kcal:31,protein:1},
+  {keys:["spinat","spinach"],name:"Spinach",kcal:23,protein:2.9},
+  {keys:["quark"],name:"Quark",kcal:67,protein:12},
+  {keys:["milch","milk"],name:"Milk",kcal:47,protein:3.4}
+];
+// Correct the milk entry without relying on any network or external service.
+
+
+function parseMealText(raw) {
+  const parts = raw.toLowerCase().replace(/\bund\b|\band\b/g,",").split(/[,;+]/).map(s=>s.trim()).filter(Boolean);
+  const found=[], unknown=[];
+  for (const part of parts) {
+    const match=part.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|gramm|ml|kg)?\s*(.+)/i);
+    if(!match){unknown.push(part);continue;}
+    let amount=Number(match[1].replace(",",".")), unit=(match[2]||"g").toLowerCase(), foodText=match[3].trim();
+    if(unit==="kg") amount*=1000;
+    const food=FOOD_DB.find(f=>f.keys.some(k=>foodText===k || foodText.startsWith(k+" ") || foodText.startsWith(k+"-")));
+    if(!food){unknown.push(foodText);continue;}
+    found.push({name:food.name,amount,kcal:food.kcal*amount/100,protein:food.protein*amount/100});
+  }
+  return {found,unknown};
+}
+async function showMealEstimate() {
+  const raw=$("quickMealText").value.trim();
+  if(!raw){$("estimateResults").innerHTML='<p class="empty">Enter ingredients and quantities first.</p>';return;}
+  const button=$("estimateMealBtn");
+  button.disabled=true;
+  button.textContent="✦ Asking FitMamacita AI…";
+  $("estimateResults").innerHTML='<p class="muted">Analysing your meal. Please wait…</p>';
+  try {
+    const res=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:raw})});
+    const data=await res.json();
+    if(!res.ok) throw new Error(data.error||"AI request failed");
+    if(!Array.isArray(data.ingredients)||!data.ingredients.length) throw new Error("No ingredients were identified. Please try describing your meal differently.");
+    const found=data.ingredients.map(x=>({name:String(x.name||"Ingredient"),amount:Number(x.amount_g)||0,kcal:Number(x.calories)||0,protein:Number(x.protein_g)||0,estimated:x.estimated!==false}));
+    const kcal=found.reduce((s,x)=>s+x.kcal,0), protein=found.reduce((s,x)=>s+x.protein,0);
+    $("foodName").value=found.map(x=>`${Math.round(x.amount)} g ${x.name}`).join(", ");
+    $("mealCalories").value=Math.round(kcal);
+    $("mealProtein").value=protein.toFixed(1);
+    $("estimated").checked=true;
+    $("estimateResults").innerHTML=`<div class="estimate-summary"><strong>AI estimate: ${Math.round(kcal)} kcal · ${protein.toFixed(1)} g protein</strong></div><ul>${found.map(x=>`<li>${escapeHTML(x.name)} (${Math.round(x.amount)} g): ${Math.round(x.kcal)} kcal · ${x.protein.toFixed(1)} g protein</li>`).join("")}</ul><p class="muted small">${escapeHTML(data.notes||"All values are estimates. Please review portions and nutrition before saving.")}</p><p class="muted small">AI estimates can be inaccurate. Check cooking oil, sauces, brands and preparation. Nothing is saved until you press Add meal.</p>`;
+  } catch(error) {
+    const {found,unknown}=parseMealText(raw);
+    if(found.length){
+      const kcal=found.reduce((s,x)=>s+x.kcal,0), protein=found.reduce((s,x)=>s+x.protein,0);
+      $("foodName").value=found.map(x=>`${Math.round(x.amount)} g ${x.name}`).join(", ");
+      $("mealCalories").value=Math.round(kcal); $("mealProtein").value=protein.toFixed(1); $("estimated").checked=true;
+      $("estimateResults").innerHTML=`<p class="warning">AI unavailable: ${escapeHTML(error.message)}. Showing the basic offline estimate instead.</p><div class="estimate-summary"><strong>${Math.round(kcal)} kcal · ${protein.toFixed(1)} g protein</strong></div><ul>${found.map(x=>`<li>${escapeHTML(x.name)} (${Math.round(x.amount)} g): ${Math.round(x.kcal)} kcal · ${x.protein.toFixed(1)} g protein</li>`).join("")}</ul>${unknown.length?`<p class="warning">Not recognised: ${unknown.map(escapeHTML).join(", ")}</p>`:""}`;
+    } else {
+      $("estimateResults").innerHTML=`<p class="warning">AI connection failed: ${escapeHTML(error.message)}. Please check your connection or enter nutrition values manually.</p>`;
+    }
+  } finally {
+    button.disabled=false;
+    button.textContent="✦ Estimate with AI";
+  }
+}
+$("estimateMealBtn").addEventListener("click",showMealEstimate);
 
 $("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();
