@@ -160,6 +160,7 @@ function syncIngredientField(form){
   return name?(amount?name+" — "+amount:name):"";
  }).filter(Boolean).join("\n");
 }
+document.querySelectorAll("#recipeIngredientRows").forEach(rows=>rows.insertAdjacentHTML("beforeend",ingredientRowMarkup({name:"",amount:""})));
 document.addEventListener("click",e=>{
  const addButton=e.target.closest("[data-add-ingredient]");
  if(addButton){const section=addButton.closest(".ingredient-section"),rows=section.querySelector(".ingredient-rows");rows.insertAdjacentHTML("beforeend",ingredientRowMarkup({name:"",amount:""}));rows.lastElementChild.querySelector(".ingredient-name").focus();}
