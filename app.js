@@ -113,7 +113,6 @@ async function render() {
       <div class="recipe-card-copy"><h4>${escapeHTML(r.name)}</h4><p class="meal-meta">${r.calories!==""&&r.calories!=null?fmt(r.calories)+" kcal": "Nutrition not added"}${r.protein!==""&&r.protein!=null?" · "+Number(r.protein).toFixed(1).replace(/\.0$/,"")+" g protein":""} per serving${r.nutritionEstimated?" · estimate":""}</p></div>
       <button class="delete-btn" data-delete-recipe="${r.id}" aria-label="Delete recipe">✕</button>
     </div>
-    <div class="recipe-card-actions"><button class="recipe-ai-image" type="button" data-ai-recipe="${r.id}">✦ Create image with AI</button></div>
     <details class="recipe-details"><summary>${r.ingredients?"View / edit recipe":"Add ingredients and details"}</summary>
       <form class="recipe-edit-form" data-recipe-id="${r.id}">
         <label>Recipe name<input name="name" required maxlength="120" value="${escapeHTML(r.name)}"></label>
@@ -284,16 +283,6 @@ $("recipesList").addEventListener("submit",async e=>{
   await render();
 });
 $("recipesList").addEventListener("click",async e=>{
-  const aiButton=e.target.closest("[data-ai-recipe]");
-  if(aiButton){
-    const recipe=(await all("recipes")).find(r=>r.id===Number(aiButton.dataset.aiRecipe));if(!recipe)return;
-    const ingredients=String(recipe.ingredients||"").replace(/\n/g,", ");
-    const prompt=`Create a beautiful, realistic food photograph of "${recipe.name}". ${ingredients?"The dish includes: "+ingredients+". ":""}Show the finished dish only, styled naturally on an elegant plate, soft daylight, appetising textures, editorial cookbook photography, warm neutral background, no text, no labels, no watermark. Square composition suitable as a small recipe thumbnail.`;
-    window.open("https://chatgpt.com/","_blank");
-    try{await navigator.clipboard.writeText(prompt);alert("Your image prompt has been copied. Paste it into ChatGPT, create the image, save it to your device, then upload it in this recipe's edit section.");}
-    catch{alert("Copy this prompt into ChatGPT to create the image:\n\n"+prompt);}
-    return;
-  }
   const id=e.target.dataset.deleteRecipe;if(id&&confirm("Delete this recipe?")){await remove("recipes",id);await render();}
 });
 
