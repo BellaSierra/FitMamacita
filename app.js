@@ -110,7 +110,7 @@ async function render() {
   $("recipesList").innerHTML = recipes.length ? recipes.map(r=>`<article class="recipe-item">
     <div class="recipe-card-main">
       <div class="recipe-thumb">${r.imageData?'<img src="'+escapeHTML(r.imageData)+'" alt="'+escapeHTML(r.name)+'">':'<span>✦</span>'}</div>
-      <div class="recipe-card-copy"><h4>${escapeHTML(r.name)}</h4><p class="meal-meta">${r.calories!==""&&r.calories!=null?fmt(r.calories)+" kcal": "Nutrition not added"}${r.protein!==""&&r.protein!=null?" · "+Number(r.protein).toFixed(1).replace(/\.0$/,"")+" g protein":""} per serving${r.nutritionEstimated?" · estimate":""}</p></div>
+      <div class="recipe-card-copy"><h4>${escapeHTML(r.name)}</h4><p class="meal-meta">${r.calories!==""&&r.calories!=null?fmt(r.calories)+" kcal": "Nutrition not added"}${r.protein!==""&&r.protein!=null?" · "+Number(r.protein).toFixed(1).replace(/\.0$/,"")+" g protein":""} per serving${r.nutritionEstimated?" · estimate":""}</p><button class="button button-secondary recipe-add-button" type="button" data-add-recipe="${r.id}">＋ Add to today</button></div>
       <button class="delete-btn" data-delete-recipe="${r.id}" aria-label="Delete recipe">✕</button>
     </div>
     <details class="recipe-details"><summary>${r.ingredients?"View / edit recipe":"Add ingredients and details"}</summary>
@@ -283,6 +283,19 @@ $("recipesList").addEventListener("submit",async e=>{
   await render();
 });
 $("recipesList").addEventListener("click",async e=>{
+  const addId=e.target.closest("[data-add-recipe]")?.dataset.addRecipe;
+  if(addId){
+    const recipe=(await all("recipes")).find(r=>r.id===Number(addId));
+    if(!recipe)return;
+    if(recipe.calories===""||recipe.calories==null||recipe.protein===""||recipe.protein==null||!Number.isFinite(Number(recipe.calories))||!Number.isFinite(Number(recipe.protein))){alert("Please add calories and protein per serving to this recipe first.");return;}
+    const answer=prompt("How many servings did you eat?", "1");
+    if(answer===null)return;
+    const servings=Number(answer);
+    if(!Number.isFinite(servings)||servings<=0){alert("Please enter a serving amount greater than zero.");return;}
+    const time=nowTime(),type=time<"12:00"?"Breakfast":time<"14:00"?"Lunch":time<"19:00"?"Snack":"Dinner";
+    await add("meals",{food:recipe.name+(servings===1?"":` · ${servings} servings`),type,date:todayISO(),time,calories:Math.round(Number(recipe.calories)*servings),protein:Number((Number(recipe.protein)*servings).toFixed(1)),estimated:!!recipe.nutritionEstimated,createdAt:new Date().toISOString()});
+    await render();activateTab("home");alert(`${recipe.name} added to today’s diary.`);return;
+  }
   const id=e.target.dataset.deleteRecipe;if(id&&confirm("Delete this recipe?")){await remove("recipes",id);await render();}
 });
 
