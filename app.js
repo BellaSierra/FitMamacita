@@ -75,7 +75,6 @@ async function render() {
   $("todayProteinDetail").textContent = `of 120 g · ${Math.round(proteinPct)}%`;
   $("todayMeals").textContent = `${todayMeals.length} ${todayMeals.length===1?"meal":"meals"} logged`;
   $("todayRemaining").textContent = `${fmt(Math.max(0,1600-todayKcal))} kcal remaining`;
-  $("proteinRemaining").textContent = `${fmt(Math.max(0,120-todayProtein))} g protein to go`;
   const mealGroups = ["Breakfast","Lunch","Snack","Dinner"];
   const todaySorted = [...todayMeals].sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   $("todayTimeline").innerHTML = mealGroups.map(group=>{
@@ -241,11 +240,30 @@ $("installBtn").addEventListener("click",async()=>{
   deferredInstallPrompt.prompt();await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;$("installBtn").hidden=true;
 });
 
+function activateTab(name) {
+  document.querySelectorAll("[data-tab-panel]").forEach(panel => {
+    const active = panel.dataset.tabPanel === name;
+    panel.classList.toggle("active", active);
+    panel.hidden = !active;
+  });
+  document.querySelectorAll("[data-tab-target]").forEach(button => {
+    const active = button.dataset.tabTarget === name;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+  window.scrollTo({top:0,behavior:"auto"});
+}
+document.querySelectorAll("[data-tab-target]").forEach(button => {
+  button.addEventListener("click", () => activateTab(button.dataset.tabTarget));
+});
+
 async function start(){
   db=await openDB();
   $("mealTime").value=nowTime();
   $("weightDate").value=todayISO();$("workoutDate").value=todayISO();
   await render();
+  activateTab("home");
   if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(console.warn);
 }
 start().catch(err=>{console.error(err);alert("FitMamacita could not open its local database in this browser.");});
