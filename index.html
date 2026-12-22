@@ -67,9 +67,17 @@
 
     <section class="today-card tab-panel" data-tab-panel="home" aria-labelledby="todayTitle">
       <div class="today-heading"><div><p class="eyebrow">YOUR DAILY CHECK-IN</p><h2 id="todayTitle">Today</h2><p id="todayDate" class="today-date"></p></div><div class="today-actions"><button id="repeatYesterdayBtn" class="today-action">↻ Repeat yesterday</button><span class="today-live">● TODAY</span></div></div>
-      <div class="today-rings">
-        <div class="ring-item"><div class="progress-ring" id="todayCaloriesRing" style="--ring-progress:0deg"><div class="ring-center"><strong id="todayCalories">0</strong><span>kcal</span></div></div><div class="ring-label">Calories</div><div class="ring-detail" id="todayCaloriesDetail">of 1,600 kcal</div></div>
-        <div class="ring-item"><div class="progress-ring protein-ring" id="todayProteinRing" style="--ring-progress:0deg"><div class="ring-center"><strong id="todayProtein">0</strong><span>grams</span></div></div><div class="ring-label">Protein</div><div class="ring-detail" id="todayProteinDetail">of 120 g</div></div>
+      <div class="today-bars">
+        <div class="today-bar-item">
+          <div class="today-bar-heading"><span>Calories</span><strong><span id="todayCalories">0</span> <small>/ 1,600 kcal</small></strong></div>
+          <div class="today-bar-track"><i id="todayCaloriesBar"></i></div>
+          <div class="today-bar-detail" id="todayCaloriesDetail">1,600 kcal left · 0%</div>
+        </div>
+        <div class="today-bar-item">
+          <div class="today-bar-heading"><span>Protein</span><strong><span id="todayProtein">0</span> <small>/ 120 g</small></strong></div>
+          <div class="today-bar-track protein"><i id="todayProteinBar"></i></div>
+          <div class="today-bar-detail" id="todayProteinDetail">120 g to goal · 0%</div>
+        </div>
       </div>
       <div class="today-foot"><span id="todayMeals">0 meals logged</span><span id="todayRemaining">1,600 kcal remaining</span></div>
       <div class="today-timeline"><div class="timeline-heading"><h3>Today's meals</h3><span class="timeline-hint">By meal time</span></div><div id="todayTimeline" class="timeline-list"><p class="empty">Nothing logged yet.</p></div></div>
