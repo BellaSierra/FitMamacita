@@ -60,9 +60,34 @@
       <div id="favoritesList" class="favorites-list"><p class="empty">Your favourites will appear here.</p></div>
     </section>
 
-    <section class="card tab-panel" data-tab-panel="recipes">
-      <div class="section-title"><h2>Recipes</h2><span class="pill">Coming next</span></div>
-      <p class="muted">Your recipe collection will live here. We'll add saved recipes, ingredients, nutrition per serving and the option to log a recipe to your diary.</p>
+    <section class="card tab-panel recipes-panel" data-tab-panel="recipes">
+      <div class="section-title"><h2>My cookbook</h2><span class="pill">Personal recipes</span></div>
+      <p class="muted small">Your recipes are saved on this device. Add ingredients and nutrition whenever you're ready.</p>
+      <form id="recipeForm" class="recipe-form">
+        <label>Recipe name
+          <input id="recipeName" name="name" required maxlength="120" placeholder="e.g. Salmon with roasted vegetables">
+        </label>
+        <label>Ingredients and quantities
+          <textarea id="recipeIngredients" name="ingredients" rows="3" placeholder="e.g. 120 g salmon&#10;150 g potatoes&#10;100 g carrots"></textarea>
+        </label>
+        <label>Preparation (optional)
+          <textarea id="recipeInstructions" name="instructions" rows="2" placeholder="How do you prepare it?"></textarea>
+        </label>
+        <div class="form-grid recipe-nutrition-grid">
+          <label>Servings
+            <input name="servings" type="number" min="1" step="1" value="1" required>
+          </label>
+          <label>kcal / serving
+            <input name="calories" type="number" min="0" step="1" placeholder="Optional">
+          </label>
+          <label>Protein / serving (g)
+            <input name="protein" type="number" min="0" step="0.1" placeholder="Optional">
+          </label>
+        </div>
+        <button class="button button-primary" type="submit">＋ Save recipe</button>
+      </form>
+      <div class="recipe-list-heading"><h3>Your recipes</h3><span id="recipeCount" class="muted small">0 recipes</span></div>
+      <div id="recipesList" class="recipes-list"><p class="empty">Your cookbook is empty.</p></div>
     </section>
 
     <section class="today-card tab-panel" data-tab-panel="home" aria-labelledby="todayTitle">
