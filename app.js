@@ -108,10 +108,20 @@ async function render() {
   const recipes = (await all("recipes")).sort((a,b)=>a.name.localeCompare(b.name));
   $("recipeCount").textContent = `${recipes.length} ${recipes.length===1?"recipe":"recipes"}`;
   $("recipesList").innerHTML = recipes.length ? recipes.map(r=>`<article class="recipe-item">
-    <div class="recipe-item-top"><div><h4>${escapeHTML(r.name)}</h4><p class="meal-meta">${r.calories!==""&&r.calories!=null?fmt(r.calories)+" kcal": "Nutrition not added"}${r.protein!==""&&r.protein!=null?" · "+Number(r.protein).toFixed(1).replace(/\.0$/,"")+" g protein":""} per serving${r.nutritionEstimated?" · estimate":""}</p></div><button class="delete-btn" data-delete-recipe="${r.id}" aria-label="Delete recipe">✕</button></div>
+    <div class="recipe-card-main">
+      <div class="recipe-thumb">${r.imageData?'<img src="'+escapeHTML(r.imageData)+'" alt="'+escapeHTML(r.name)+'">':'<span>✦</span>'}</div>
+      <div class="recipe-card-copy"><h4>${escapeHTML(r.name)}</h4><p class="meal-meta">${r.calories!==""&&r.calories!=null?fmt(r.calories)+" kcal": "Nutrition not added"}${r.protein!==""&&r.protein!=null?" · "+Number(r.protein).toFixed(1).replace(/\.0$/,"")+" g protein":""} per serving${r.nutritionEstimated?" · estimate":""}</p></div>
+      <button class="delete-btn" data-delete-recipe="${r.id}" aria-label="Delete recipe">✕</button>
+    </div>
+    <div class="recipe-card-actions"><button class="recipe-ai-image" type="button" data-ai-recipe="${r.id}">✦ Create image with AI</button></div>
     <details class="recipe-details"><summary>${r.ingredients?"View / edit recipe":"Add ingredients and details"}</summary>
       <form class="recipe-edit-form" data-recipe-id="${r.id}">
         <label>Recipe name<input name="name" required maxlength="120" value="${escapeHTML(r.name)}"></label>
+        <div class="recipe-photo-editor">
+          ${r.imageData?'<img class="recipe-edit-thumb" src="'+escapeHTML(r.imageData)+'" alt="Current recipe photo">':'<span class="muted small">No photo added yet</span>'}
+          <label>Upload your own photo<input name="recipePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          ${r.imageData?'<label class="photo-remove-label"><input name="removePhoto" type="checkbox" value="yes"> Remove current photo</label>':''}
+        </div>
         <div class="ingredient-section">
           <div class="ingredient-section-heading"><span>Ingredients</span><small>Ingredient · quantity</small></div>
           ${ingredientEditorMarkup(r.ingredients||"")}
@@ -262,16 +272,28 @@ $("mealList").addEventListener("click",async e=>{
 $("recipeForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const form=e.currentTarget;syncIngredientField(form);const data=new FormData(form);
-  await add("recipes",{name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),createdAt:new Date().toISOString()});
+  let imageData="";const photo=form.elements.recipePhoto?.files?.[0];if(photo)imageData=await compressRecipeImage(photo);
+  await add("recipes",{name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),imageData,createdAt:new Date().toISOString()});
   form.reset();form.elements.servings.value=1;await render();
 });
 $("recipesList").addEventListener("submit",async e=>{
   const form=e.target.closest(".recipe-edit-form");if(!form)return;e.preventDefault();
   syncIngredientField(form);const data=new FormData(form),id=Number(form.dataset.recipeId),old=(await all("recipes")).find(r=>r.id===id);if(!old)return;
-  await put("recipes",{...old,name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein"))});
+  let imageData=old.imageData||"";if(data.get("removePhoto")==="yes")imageData="";const photo=form.elements.recipePhoto?.files?.[0];if(photo)imageData=await compressRecipeImage(photo);
+  await put("recipes",{...old,name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),imageData});
   await render();
 });
 $("recipesList").addEventListener("click",async e=>{
+  const aiButton=e.target.closest("[data-ai-recipe]");
+  if(aiButton){
+    const recipe=(await all("recipes")).find(r=>r.id===Number(aiButton.dataset.aiRecipe));if(!recipe)return;
+    const ingredients=String(recipe.ingredients||"").replace(/\n/g,", ");
+    const prompt=`Create a beautiful, realistic food photograph of "${recipe.name}". ${ingredients?"The dish includes: "+ingredients+". ":""}Show the finished dish only, styled naturally on an elegant plate, soft daylight, appetising textures, editorial cookbook photography, warm neutral background, no text, no labels, no watermark. Square composition suitable as a small recipe thumbnail.`;
+    window.open("https://chatgpt.com/","_blank");
+    try{await navigator.clipboard.writeText(prompt);alert("Your image prompt has been copied. Paste it into ChatGPT, create the image, save it to your device, then upload it in this recipe's edit section.");}
+    catch{alert("Copy this prompt into ChatGPT to create the image:\n\n"+prompt);}
+    return;
+  }
   const id=e.target.dataset.deleteRecipe;if(id&&confirm("Delete this recipe?")){await remove("recipes",id);await render();}
 });
 
@@ -319,6 +341,18 @@ function recipePreviewMarkup(recipe,notes){
  $("cancelRecipePreview").addEventListener("click",()=>{$("recipeImportPreview").innerHTML="";$("recipeImportStatus").textContent="Preview cleared. Nothing was saved.";});
 }
 function readRecipeImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read that image."));reader.readAsDataURL(file);});}
+async function compressRecipeImage(file){
+ if(!file.type.startsWith("image/"))throw new Error("Please choose an image file.");
+ if(file.size>10*1024*1024)throw new Error("Please choose an image smaller than 10 MB.");
+ const source=await readRecipeImage(file);
+ const image=new Image();
+ await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(new Error("Could not open that image."));image.src=source;});
+ const scale=Math.min(1,1000/Math.max(image.width,image.height));
+ const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+ canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL("image/jpeg",0.82);
+}
+
 $("importRecipeBtn").addEventListener("click",async()=>{
  const button=$("importRecipeBtn"),status=$("recipeImportStatus"),type=$("recipeSourceType").value,payload={mode:"recipe",sourceType:type};
  try{
