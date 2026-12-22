@@ -91,3 +91,10 @@ main{padding-bottom:16px}
 .today-bar-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0a9c2,#f7d0df);border-radius:99px;transition:width .35s ease}
 .today-bar-track.protein i{background:linear-gradient(90deg,#e8c38d,#f7e2bc)}
 .today-bar-detail{font-size:.68rem;color:#e8cbd6;text-align:right;font-variant-numeric:tabular-nums}
+
+/* Simplified daily header: one date line, no repeated titles */
+.today-heading{align-items:center;min-height:30px}
+.today-date-row{display:flex;align-items:center;gap:9px;min-width:0}
+.today-date{color:#f5dce5;font-size:.88rem;font-weight:750;letter-spacing:.1px;margin:0}
+.today-live{font-size:.58rem;letter-spacing:.8px;padding:4px 7px;white-space:nowrap}
+.today-actions{margin-left:auto}
