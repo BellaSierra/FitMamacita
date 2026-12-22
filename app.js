@@ -1,6 +1,6 @@
 const DB_NAME = "fitmamacita-db";
 const AI_ENDPOINT = "https://fitmamacita-ai.isabellaegli.workers.dev";
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 let db;
 let currentWeekOffset = 0;
 let deferredInstallPrompt = null;
@@ -18,7 +18,7 @@ const openDB = () => new Promise((resolve,reject) => {
   const req = indexedDB.open(DB_NAME,DB_VERSION);
   req.onupgradeneeded = () => {
     const database = req.result;
-    for (const store of ["meals","weights","workouts","favorites"]) {
+    for (const store of ["meals","weights","workouts","favorites","recipes"]) {
       if (!database.objectStoreNames.contains(store)) database.createObjectStore(store,{keyPath:"id",autoIncrement:true});
     }
   };
@@ -40,6 +40,12 @@ const remove = (store,id) => new Promise((resolve,reject) => {
   const tx = db.transaction(store,"readwrite");
   tx.objectStore(store).delete(Number(id));
   tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
+});
+const put = (store,value) => new Promise((resolve,reject) => {
+  const tx = db.transaction(store,"readwrite");
+  const req = tx.objectStore(store).put(value);
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => reject(req.error);
 });
 const mondayOf = (date) => {
   const d = new Date(date+"T12:00:00");
@@ -99,6 +105,24 @@ async function render() {
   $("entryCount").textContent = `${selected.length} ${selected.length===1?"entry":"entries"}`;
   $("mealList").innerHTML = selected.length ? selected.map(m=>`<div class="meal-item"><div><strong>${escapeHTML(m.food)}</strong><div class="meal-meta">${escapeHTML(m.type)} · ${fmtDate(m.date,{weekday:"short",day:"numeric",month:"short"})} · ${escapeHTML(m.time)}${m.estimated?" · estimate":""}</div><button class="delete-btn" data-save-favorite="${m.id}">♡ Save favourite</button> <button class="delete-btn" data-delete-meal="${m.id}">Delete</button></div><div class="meal-nutrition"><b>${fmt(m.calories)} kcal</b>${Number(m.protein).toFixed(1).replace(/\.0$/ ,"")} g protein</div></div>`).join("") : `<p class="empty">No meals logged for this week yet.</p>`;
   $("favoritesList").innerHTML = favorites.length ? favorites.map(f=>`<div class="favorite-item"><div><strong>${escapeHTML(f.food)}</strong><div class="meal-meta">${fmt(f.calories)} kcal · ${Number(f.protein).toFixed(1)} g protein</div></div><div class="favorite-actions"><button class="button button-secondary favorite-add" data-add-favorite="${f.id}">＋ Add</button><button class="delete-btn" data-delete-favorite="${f.id}" aria-label="Delete favourite">✕</button></div></div>`).join("") : `<p class="empty">Save a meal from your diary to see it here.</p>`;
+  const recipes = (await all("recipes")).sort((a,b)=>a.name.localeCompare(b.name));
+  $("recipeCount").textContent = `${recipes.length} ${recipes.length===1?"recipe":"recipes"}`;
+  $("recipesList").innerHTML = recipes.length ? recipes.map(r=>`<article class="recipe-item">
+    <div class="recipe-item-top"><div><h4>${escapeHTML(r.name)}</h4><p class="meal-meta">${r.calories!==""&&r.calories!=null?fmt(r.calories)+" kcal": "Nutrition not added"}${r.protein!==""&&r.protein!=null?" · "+Number(r.protein).toFixed(1).replace(/\.0$/,"")+" g protein":""} per serving</p></div><button class="delete-btn" data-delete-recipe="${r.id}" aria-label="Delete recipe">✕</button></div>
+    <details class="recipe-details"><summary>${r.ingredients?"View / edit recipe":"Add ingredients and details"}</summary>
+      <form class="recipe-edit-form" data-recipe-id="${r.id}">
+        <label>Recipe name<input name="name" required maxlength="120" value="${escapeHTML(r.name)}"></label>
+        <label>Ingredients and quantities<textarea name="ingredients" rows="3" placeholder="List each ingredient and quantity">${escapeHTML(r.ingredients||"")}</textarea></label>
+        <label>Preparation<textarea name="instructions" rows="2" placeholder="Preparation steps (optional)">${escapeHTML(r.instructions||"")}</textarea></label>
+        <div class="form-grid recipe-nutrition-grid">
+          <label>Servings<input name="servings" type="number" min="1" step="1" value="${r.servings||1}" required></label>
+          <label>kcal / serving<input name="calories" type="number" min="0" step="1" value="${r.calories??""}" placeholder="Optional"></label>
+          <label>Protein / serving (g)<input name="protein" type="number" min="0" step="0.1" value="${r.protein??""}" placeholder="Optional"></label>
+        </div>
+        <button class="button button-secondary" type="submit">Save changes</button>
+      </form>
+    </details>
+  </article>`).join("") : `<p class="empty">Your cookbook is empty. Add your first recipe above.</p>`;
   $("latestWeight").textContent = weights.length ? `Latest entry: ${weights.sort((a,b)=>(b.date).localeCompare(a.date))[0].kg} kg` : "No weight entries yet.";
   const recentWorkouts = workouts.filter(w=>w.date>=start&&w.date<=end).sort((a,b)=>b.date.localeCompare(a.date));
   $("activityCount").textContent = recentWorkouts.length;
@@ -198,6 +222,21 @@ $("mealList").addEventListener("click",async e=>{
   if(deleteId){if(confirm("Delete this meal entry?")){await remove("meals",deleteId);render();}}
   if(saveId){const meal=(await all("meals")).find(m=>m.id===Number(saveId));if(meal){const existing=await all("favorites");if(existing.some(f=>f.food===meal.food)){alert("This meal is already in your favourites.");return;}await add("favorites",{food:meal.food,calories:Number(meal.calories),protein:Number(meal.protein),estimated:!!meal.estimated});render();}}
 });
+$("recipeForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget, data=new FormData(form);
+  await add("recipes",{name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),createdAt:new Date().toISOString()});
+  form.reset();form.elements.servings.value=1;await render();
+});
+$("recipesList").addEventListener("submit",async e=>{
+  const form=e.target.closest(".recipe-edit-form");if(!form)return;e.preventDefault();
+  const data=new FormData(form),id=Number(form.dataset.recipeId),old=(await all("recipes")).find(r=>r.id===id);if(!old)return;
+  await put("recipes",{...old,name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein"))});
+  await render();
+});
+$("recipesList").addEventListener("click",async e=>{
+  const id=e.target.dataset.deleteRecipe;if(id&&confirm("Delete this recipe?")){await remove("recipes",id);await render();}
+});
 $("favoritesList").addEventListener("click",async e=>{
   const addId=e.target.dataset.addFavorite,deleteId=e.target.dataset.deleteFavorite;
   if(addId){const f=(await all("favorites")).find(x=>x.id===Number(addId));if(!f)return;const factor=Number(prompt("Portion multiplier? Enter 1 for the saved portion, 0.5 for half, or 1.5 for one and a half portions.","1"));if(!Number.isFinite(factor)||factor<=0)return;const time=nowTime(),type=time<"12:00"?"Breakfast":time<"14:00"?"Lunch":time<"19:00"?"Snack":"Dinner";await add("meals",{food:f.food,type,date:todayISO(),time,calories:Math.round(f.calories*factor),protein:Number((f.protein*factor).toFixed(1)),estimated:f.estimated,createdAt:new Date().toISOString()});await render();}
@@ -258,8 +297,21 @@ document.querySelectorAll("[data-tab-target]").forEach(button => {
   button.addEventListener("click", () => activateTab(button.dataset.tabTarget));
 });
 
+async function seedStarterRecipes(){
+  const existing = await all("recipes");
+  if(existing.length)return;
+  const starters = [
+    "Mediterranean Roasted Carrots",
+    "Salmon + Cucumber Protein Salad",
+    "Cucumber Avocado Salad with Chili Lime Dressing",
+    "Pumpkin Soup with Feta"
+  ];
+  for(const name of starters) await add("recipes",{name,ingredients:"",instructions:"",servings:1,calories:"",protein:"",starter:true,createdAt:new Date().toISOString()});
+}
+
 async function start(){
   db=await openDB();
+  await seedStarterRecipes();
   $("mealTime").value=nowTime();
   $("weightDate").value=todayISO();$("workoutDate").value=todayISO();
   await render();
