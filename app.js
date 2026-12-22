@@ -108,7 +108,7 @@ async function render() {
   const recipes = (await all("recipes")).sort((a,b)=>a.name.localeCompare(b.name));
   $("recipeCount").textContent = `${recipes.length} ${recipes.length===1?"recipe":"recipes"}`;
   $("recipesList").innerHTML = recipes.length ? recipes.map(r=>`<article class="recipe-item">
-    <div class="recipe-item-top"><div><h4>${escapeHTML(r.name)}</h4><p class="meal-meta">${r.calories!==""&&r.calories!=null?fmt(r.calories)+" kcal": "Nutrition not added"}${r.protein!==""&&r.protein!=null?" · "+Number(r.protein).toFixed(1).replace(/\.0$/,"")+" g protein":""} per serving</p></div><button class="delete-btn" data-delete-recipe="${r.id}" aria-label="Delete recipe">✕</button></div>
+    <div class="recipe-item-top"><div><h4>${escapeHTML(r.name)}</h4><p class="meal-meta">${r.calories!==""&&r.calories!=null?fmt(r.calories)+" kcal": "Nutrition not added"}${r.protein!==""&&r.protein!=null?" · "+Number(r.protein).toFixed(1).replace(/\.0$/,"")+" g protein":""} per serving${r.nutritionEstimated?" · estimate":""}</p></div><button class="delete-btn" data-delete-recipe="${r.id}" aria-label="Delete recipe">✕</button></div>
     <details class="recipe-details"><summary>${r.ingredients?"View / edit recipe":"Add ingredients and details"}</summary>
       <form class="recipe-edit-form" data-recipe-id="${r.id}">
         <label>Recipe name<input name="name" required maxlength="120" value="${escapeHTML(r.name)}"></label>
