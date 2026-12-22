@@ -64,3 +64,18 @@ form{display:grid;gap:12px}label{display:grid;gap:5px;font-size:.82rem;font-weig
 .timeline-list{display:grid;gap:8px}.timeline-group{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 10px}.timeline-group-head{display:flex;justify-content:space-between;gap:8px;color:#f7dce6;font-size:.74rem;font-weight:800;margin-bottom:5px}.timeline-group-head span{font-size:.65rem;font-weight:600;color:#e8cbd6;text-align:right}.timeline-entry{display:flex;justify-content:space-between;gap:8px;padding:5px 0;color:#fff;font-size:.72rem;border-top:1px solid rgba(255,255,255,.1)}.timeline-entry b{white-space:nowrap;color:#f4c3d5}
 .favorites-card{padding:14px 16px}.favorites-card .section-title{margin-bottom:5px}.favorites-list{display:grid;gap:7px;margin-top:8px}.favorite-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.favorite-item strong{font-size:.82rem}.favorite-actions{display:flex;align-items:center;gap:8px}.favorite-add{padding:7px 10px;font-size:.75rem}.activity-mini{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(110deg,#fff,#f8eaf0);border:1px solid #efd9e3;border-radius:15px;padding:10px 14px}.activity-mini>div{display:grid;grid-template-columns:22px 1fr;column-gap:7px;align-items:center}.activity-icon{grid-row:span 2;color:var(--berry)}.activity-mini strong{font-size:.78rem;color:var(--wine)}.activity-mini p{margin:1px 0 0;color:var(--muted);font-size:.68rem}.activity-count{display:grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:#f1dbe4;color:var(--wine);font-weight:800;font-size:.8rem}
 @media(max-width:390px){.today-actions{align-items:flex-end;flex-direction:column}.today-action{font-size:.61rem;padding:6px 7px}.timeline-group-head{align-items:flex-start;flex-direction:column;gap:2px}.timeline-group-head span{text-align:left}.favorite-item{align-items:flex-start}.favorite-actions{gap:4px}.favorite-add{padding:6px 8px}}
+
+
+/* FitMamacita 2026: focused five-tab navigation */
+.tab-panel[hidden]{display:none!important}
+.bottom-nav{position:fixed;z-index:50;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(720px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:7px;background:rgba(255,255,255,.96);border:1px solid #ecd9e2;border-radius:18px;box-shadow:0 8px 30px rgba(62,24,42,.18);backdrop-filter:blur(12px)}
+.nav-tab{border:0;background:transparent;color:#907782;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;font:inherit;cursor:pointer;min-width:0}
+.nav-tab span{font-size:1.2rem;line-height:1.2}.nav-tab small{font-size:.62rem;font-weight:750}
+.nav-tab.active{background:#f6e5ec;color:var(--wine)}
+body{padding-bottom:90px}
+main{padding-bottom:16px}
+.form-grid{grid-template-columns:.78fr 1fr 1fr}
+.form-grid label:first-child input{font-variant-numeric:tabular-nums}
+.today-card{margin-bottom:0}
+@media(max-width:430px){.form-grid{grid-template-columns:.78fr 1fr 1fr;gap:7px}.form-grid label{font-size:.72rem}.form-grid input{padding:10px 8px;font-size:.86rem}}
+@media(min-width:760px){.bottom-nav{bottom:16px}}
