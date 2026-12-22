@@ -237,6 +237,62 @@ $("recipesList").addEventListener("submit",async e=>{
 $("recipesList").addEventListener("click",async e=>{
   const id=e.target.dataset.deleteRecipe;if(id&&confirm("Delete this recipe?")){await remove("recipes",id);await render();}
 });
+
+function setRecipeImportSource(){
+ const type=$("recipeSourceType").value;
+ $("recipeImageSource").hidden=type!=="image";$("recipeUrlSource").hidden=type!=="url";$("recipeTextSource").hidden=type!=="text";
+}
+$("toggleRecipeImport").addEventListener("click",()=>{
+ const panel=$("recipeImportPanel"),open=panel.hidden;panel.hidden=!open;
+ $("toggleRecipeImport").textContent=open?"Close import":"＋ Import";$("toggleRecipeImport").setAttribute("aria-expanded",String(open));
+});
+$("recipeSourceType").addEventListener("change",setRecipeImportSource);
+function recipePreviewMarkup(recipe,notes){
+ const ingredients=Array.isArray(recipe.ingredients)?recipe.ingredients.map(x=>typeof x==="string"?x:[x.amount||x.quantity||"",x.name||x.ingredient||""].filter(Boolean).join(" ")).join("\n"):String(recipe.ingredients||"");
+ const instructions=Array.isArray(recipe.instructions)?recipe.instructions.join("\n"):String(recipe.instructions||"");
+ const servings=Number(recipe.servings||recipe.yield||1);
+ const calories=recipe.calories_per_serving??recipe.calories??recipe.kcal_per_serving??"";
+ const protein=recipe.protein_per_serving??recipe.protein??recipe.protein_g_per_serving??"";
+ const estimated=!!(recipe.nutrition_estimated??recipe.nutritionEstimated??recipe.estimated);
+ $("recipeImportPreview").innerHTML=`
+ <form id="recipePreviewForm" class="recipe-preview">
+  <div class="preview-heading"><strong>Review your recipe</strong><span class="pill">AI draft</span></div>
+  <p class="muted small">Check quantities and steps against the original. Nothing is saved until you press Save.</p>
+  <label>Recipe name<input name="name" required maxlength="120" value="${escapeHTML(recipe.name||recipe.title||"Imported recipe")}"></label>
+  <label>Ingredients and quantities<textarea name="ingredients" rows="6">${escapeHTML(ingredients)}</textarea></label>
+  <label>Preparation<textarea name="instructions" rows="5">${escapeHTML(instructions)}</textarea></label>
+  <div class="form-grid recipe-nutrition-grid">
+   <label>Servings<input name="servings" type="number" min="1" step="1" value="${Number.isFinite(servings)&&servings>0?servings:1}" required></label>
+   <label>kcal / serving<input name="calories" type="number" min="0" step="1" value="${calories===""?"":escapeHTML(calories)}" placeholder="Optional"></label>
+   <label>Protein / serving (g)<input name="protein" type="number" min="0" step="0.1" value="${protein===""?"":escapeHTML(protein)}" placeholder="Optional"></label>
+  </div>
+  <p class="muted small">${estimated?"Nutrition is an AI estimate — please verify it. ":"Nutrition not supplied by the source is left blank."} ${escapeHTML(notes||"")}</p>
+  <div class="button-row"><button class="button button-primary" type="submit">＋ Save to cookbook</button><button id="cancelRecipePreview" class="button button-light" type="button">Cancel</button></div>
+ </form>`;
+ $("recipePreviewForm").dataset.nutritionEstimated=String(estimated);
+ $("recipePreviewForm").addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget,data=new FormData(form);
+  await add("recipes",{name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),nutritionEstimated:form.dataset.nutritionEstimated==="true",createdAt:new Date().toISOString()});
+  $("recipeImportPreview").innerHTML="";$("recipeImportStatus").textContent="Recipe saved to your cookbook.";$("recipeImportStatus").className="small import-success";await render();
+ });
+ $("cancelRecipePreview").addEventListener("click",()=>{$("recipeImportPreview").innerHTML="";$("recipeImportStatus").textContent="Preview cleared. Nothing was saved.";});
+}
+function readRecipeImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("Could not read that image."));reader.readAsDataURL(file);});}
+$("importRecipeBtn").addEventListener("click",async()=>{
+ const button=$("importRecipeBtn"),status=$("recipeImportStatus"),type=$("recipeSourceType").value,payload={mode:"recipe",sourceType:type};
+ try{
+  if(type==="text"){payload.text=$("recipeText").value.trim();if(!payload.text)throw Error("Paste the recipe text first.");if(payload.text.length>16000)throw Error("Keep the recipe text under 16,000 characters.");}
+  else if(type==="url"){payload.url=$("recipeUrl").value.trim();if(!/^https:\/\//i.test(payload.url))throw Error("Please enter a public HTTPS recipe link.");}
+  else{const file=$("recipeImageFile").files[0];if(!file)throw Error("Choose a recipe photo first.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Please use JPG, PNG or WebP.");if(file.size>5*1024*1024)throw Error("The image must be smaller than 5 MB.");payload.imageData=await readRecipeImage(file);}
+  button.disabled=true;button.textContent="Extracting…";status.textContent="Reading the recipe with AI…";$("recipeImportPreview").innerHTML="";
+  const response=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json();
+  if(!response.ok)throw Error(data.error||"Recipe import failed.");
+  const recipe=data.recipe||data;if(!recipe.name&&!recipe.title&&!recipe.ingredients)throw Error("No recipe found. Try a clearer photo or paste the recipe text.");
+  recipePreviewMarkup(recipe,data.notes||recipe.notes||"");status.textContent="Recipe extracted. Review and edit the draft below.";status.className="small import-success";
+ }catch(error){status.textContent=error.message||"Could not import this recipe. Try a photo or pasted text.";status.className="small warning";}
+ finally{button.disabled=false;button.textContent="✦ Extract recipe with AI";}
+});
+
 $("favoritesList").addEventListener("click",async e=>{
   const addId=e.target.dataset.addFavorite,deleteId=e.target.dataset.deleteFavorite;
   if(addId){const f=(await all("favorites")).find(x=>x.id===Number(addId));if(!f)return;const factor=Number(prompt("Portion multiplier? Enter 1 for the saved portion, 0.5 for half, or 1.5 for one and a half portions.","1"));if(!Number.isFinite(factor)||factor<=0)return;const time=nowTime(),type=time<"12:00"?"Breakfast":time<"14:00"?"Lunch":time<"19:00"?"Snack":"Dinner";await add("meals",{food:f.food,type,date:todayISO(),time,calories:Math.round(f.calories*factor),protein:Number((f.protein*factor).toFixed(1)),estimated:f.estimated,createdAt:new Date().toISOString()});await render();}
