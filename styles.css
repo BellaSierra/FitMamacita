@@ -146,3 +146,18 @@ main{padding-bottom:16px}
 .ingredient-remove{width:30px;height:36px;border:0;border-radius:9px;background:#f8edf1;color:#9a536f;font-size:1.15rem}
 .ingredient-add{justify-self:start;border:0;background:transparent;color:#98516e;font-size:.78rem;font-weight:800;padding:4px 2px;cursor:pointer}
 @media(max-width:380px){.ingredient-row{grid-template-columns:minmax(0,1fr) minmax(72px,.42fr) 28px;gap:5px}.ingredient-row input{padding:9px 7px;font-size:.78rem}}
+
+/* Recipe thumbnails and photo controls */
+.recipe-card-main{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:11px;align-items:center}
+.recipe-thumb{width:76px;height:76px;border-radius:13px;overflow:hidden;background:linear-gradient(145deg,#f7e5ec,#fff5f8);display:grid;place-items:center;color:#b66b88;font-size:1.5rem;border:1px solid #f0dce5}
+.recipe-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.recipe-card-copy{min-width:0}.recipe-card-copy h4{margin:0;color:var(--wine);font-size:.95rem}
+.recipe-card-actions{display:flex;justify-content:flex-end;margin-top:7px}
+.recipe-ai-image{border:0;background:transparent;color:#98516e;font-size:.72rem;font-weight:800;padding:4px 0;cursor:pointer}
+.recipe-photo-editor{display:grid;gap:8px;padding:10px;background:#fff9fb;border:1px solid #f0dce5;border-radius:12px}
+.recipe-photo-editor input[type=file]{font-size:.76rem;padding:8px}
+.recipe-edit-thumb{width:88px;height:88px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.photo-remove-label{display:flex;align-items:center;gap:7px;font-weight:500!important}
+.photo-remove-label input{width:auto}
+.recipe-photo-new p{margin:0}
+@media(max-width:390px){.recipe-card-main{grid-template-columns:64px minmax(0,1fr) auto;gap:8px}.recipe-thumb{width:64px;height:64px}}
