@@ -442,9 +442,49 @@ async function seedStarterRecipes(){
   for(const name of starters) await add("recipes",{name,ingredients:"",instructions:"",servings:1,calories:"",protein:"",starter:true,createdAt:new Date().toISOString()});
 }
 
+async function seedRecoveredRecipeDetails(){
+  const recipes = await all("recipes");
+  const recovered = [
+    {
+      name:"Mediterranean Roasted Carrots",
+      ingredients:"Carrots — 6\nYogurt-tahini base — 80 g\nOlive-oil spray — approx. 2–3 g",
+      note:"Recovered quantities from an earlier conversation. The full original recipe and nutrition values were not available."
+    },
+    {
+      name:"Cucumber Avocado Salad with Chili Lime Dressing",
+      ingredients:"Cucumber — ½\nAvocado — 80 g\nCherry tomatoes — 115 g\nPlain yoghurt — 2 tbsp\nMayonnaise — 5 g\nMustard — 10 g\nLemon juice — to taste\nShrimp — 100 g",
+      note:"Recovered from a previously logged meal. This is the logged shrimp variation, not a verified copy of the original source recipe."
+    }
+  ];
+  for(const detail of recovered){
+    const recipe=recipes.find(r=>r.name===detail.name);
+    if(!recipe)continue;
+    const updated={...recipe};
+    let changed=false;
+    if(!String(updated.ingredients||"").trim()){
+      updated.ingredients=detail.ingredients;
+      changed=true;
+    }
+    if(!String(updated.instructions||"").trim()){
+      updated.instructions=detail.note;
+      changed=true;
+    }
+    if(detail.name==="Cucumber Avocado Salad with Chili Lime Dressing" &&
+       (updated.calories===""||updated.calories==null) &&
+       (updated.protein===""||updated.protein==null)){
+      updated.calories=330;
+      updated.protein=28;
+      updated.nutritionEstimated=true;
+      changed=true;
+    }
+    if(changed)await put("recipes",updated);
+  }
+}
+
 async function start(){
   db=await openDB();
   await seedStarterRecipes();
+  await seedRecoveredRecipeDetails();
   $("mealTime").value=nowTime();
   $("weightDate").value=todayISO();$("workoutDate").value=todayISO();
   await render();
