@@ -24,10 +24,8 @@
     <section class="card">
       <div class="section-title"><h2>Log a meal</h2><span class="sparkle">✦</span></div>
       <div class="smart-entry">
-        <label for="quickMealText">Describe your meal</label>
-        <textarea id="quickMealText" rows="2" placeholder="e.g. 150 g Kartoffeln, 120 g Lachs und 100 g Karotten"></textarea>
-        <button id="estimateMealBtn" class="button button-secondary" type="button">✦ Estimate ingredients</button>
-        <p class="muted small">AI-powered estimates via Groq. Requires an internet connection; basic offline estimates remain available if AI is unavailable.</p>
+        <div class="smart-entry-heading"><label for="quickMealText">Describe your meal</label><span class="ai-tag">✦ AI</span></div>
+        <div class="smart-entry-input"><textarea id="quickMealText" rows="1" placeholder="What did you eat? e.g. salmon, potatoes and carrots"></textarea><button id="estimateMealBtn" class="button button-secondary" type="button">Estimate</button></div>
         <div id="estimateResults" class="estimate-results" aria-live="polite"></div>
       </div>
       <form id="mealForm">
@@ -35,14 +33,6 @@
           <input id="foodName" required maxlength="120" placeholder="e.g. Salmon, potatoes and carrots">
         </label>
         <div class="form-grid">
-          <label>Meal
-            <select id="mealType">
-              <option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option>
-            </select>
-          </label>
-          <label>Date
-            <input id="mealDate" type="date" required>
-          </label>
           <label>Time eaten
             <input id="mealTime" type="time" required>
           </label>
@@ -58,11 +48,29 @@
       </form>
     </section>
 
+    <section class="card favorites-card">
+      <div class="section-title"><h2>Quick add favourites</h2><span class="pill">Saved meals</span></div>
+      <p class="muted small">Save meals you eat often and add them to today in one tap.</p>
+      <div id="favoritesList" class="favorites-list"><p class="empty">Your favourites will appear here.</p></div>
+    </section>
+
+    <section class="today-card" aria-labelledby="todayTitle">
+      <div class="today-heading"><div><p class="eyebrow">YOUR DAILY CHECK-IN</p><h2 id="todayTitle">Today</h2><p id="todayDate" class="today-date"></p></div><div class="today-actions"><button id="repeatYesterdayBtn" class="today-action">↻ Repeat yesterday</button><span class="today-live">● TODAY</span></div></div>
+      <div class="today-rings">
+        <div class="ring-item"><div class="progress-ring" id="todayCaloriesRing" style="--ring-progress:0deg"><div class="ring-center"><strong id="todayCalories">0</strong><span>kcal</span></div></div><div class="ring-label">Calories</div><div class="ring-detail" id="todayCaloriesDetail">of 1,600 kcal</div></div>
+        <div class="ring-item"><div class="progress-ring protein-ring" id="todayProteinRing" style="--ring-progress:0deg"><div class="ring-center"><strong id="todayProtein">0</strong><span>grams</span></div></div><div class="ring-label">Protein</div><div class="ring-detail" id="todayProteinDetail">of 120 g</div></div>
+      </div>
+      <div class="today-foot"><span id="todayMeals">0 meals logged</span><span id="todayRemaining">1,600 kcal remaining</span></div>
+      <div class="protein-focus"><strong id="proteinRemaining">120 g protein to go</strong><span>Protein focus</span></div>
+      <div class="today-timeline"><div class="timeline-heading"><h3>Today's meals</h3><span class="timeline-hint">By meal time</span></div><div id="todayTimeline" class="timeline-list"><p class="empty">Nothing logged yet.</p></div></div>
+    </section>
+
     <section class="card">
       <div class="section-title"><h2>Food diary</h2><span id="entryCount" class="pill">0 entries</span></div>
       <div id="mealList" class="meal-list"><p class="empty">No meals logged for this week yet.</p></div>
     </section>
 
+    <section class="week-panel">
     <section class="hero card">
       <div>
         <p class="eyebrow">YOUR WEEK AT A GLANCE</p>
@@ -74,6 +82,11 @@
         <button id="thisWeek">This week</button>
         <button id="nextWeek" aria-label="Next week">›</button>
       </div>
+    </section>
+
+    <section class="activity-mini">
+      <div><span class="activity-icon">✦</span><strong>Activity this week</strong><p id="activitySummary">No workouts logged yet</p></div>
+      <span class="activity-count" id="activityCount">0</span>
     </section>
 
     <section class="stats-grid">
@@ -89,9 +102,10 @@
       </article>
     </section>
 
-    <section class="card">
+    <section class="card week-daily-card">
       <div class="section-title"><h2>Daily overview</h2><span class="pill">Mon–Sun</span></div>
       <div id="dailyOverview" class="daily-list"></div>
+    </section>
     </section>
 
     <section class="card">

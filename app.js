@@ -1,6 +1,6 @@
 const DB_NAME = "fitmamacita-db";
 const AI_ENDPOINT = "https://fitmamacita-ai.isabellaegli.workers.dev";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let db;
 let currentWeekOffset = 0;
 let deferredInstallPrompt = null;
@@ -18,7 +18,7 @@ const openDB = () => new Promise((resolve,reject) => {
   const req = indexedDB.open(DB_NAME,DB_VERSION);
   req.onupgradeneeded = () => {
     const database = req.result;
-    for (const store of ["meals","weights","workouts"]) {
+    for (const store of ["meals","weights","workouts","favorites"]) {
       if (!database.objectStoreNames.contains(store)) database.createObjectStore(store,{keyPath:"id",autoIncrement:true});
     }
   };
@@ -57,9 +57,33 @@ const weekDates = () => Array.from({length:7},(_,i)=>addDays(weekStart(),i));
 const fmt = (n) => Math.round(n).toLocaleString();
 
 async function render() {
-  const [meals,weights,workouts] = await Promise.all([all("meals"),all("weights"),all("workouts")]);
+  const [meals,weights,workouts,favorites] = await Promise.all([all("meals"),all("weights"),all("workouts"),all("favorites")]);
   const dates = weekDates(), start = dates[0], end = dates[6];
   $("weekLabel").textContent = `${fmtDate(start,{day:"numeric",month:"short"})} – ${fmtDate(end,{day:"numeric",month:"short",year:"numeric"})}`;
+  const today = todayISO();
+  const todayMeals = meals.filter(m=>m.date===today);
+  const todayKcal = todayMeals.reduce((sum,m)=>sum+Number(m.calories||0),0);
+  const todayProtein = todayMeals.reduce((sum,m)=>sum+Number(m.protein||0),0);
+  const caloriePct = Math.min(100,todayKcal/1600*100);
+  const proteinPct = Math.min(100,todayProtein/120*100);
+  $("todayDate").textContent = fmtDate(today,{weekday:"long",day:"numeric",month:"long"});
+  $("todayCalories").textContent = fmt(todayKcal);
+  $("todayProtein").textContent = Math.round(todayProtein);
+  $("todayCaloriesRing").style.setProperty("--ring-progress",`${caloriePct*3.6}deg`);
+  $("todayProteinRing").style.setProperty("--ring-progress",`${proteinPct*3.6}deg`);
+  $("todayCaloriesDetail").textContent = `of 1,600 kcal · ${Math.round(caloriePct)}%`;
+  $("todayProteinDetail").textContent = `of 120 g · ${Math.round(proteinPct)}%`;
+  $("todayMeals").textContent = `${todayMeals.length} ${todayMeals.length===1?"meal":"meals"} logged`;
+  $("todayRemaining").textContent = `${fmt(Math.max(0,1600-todayKcal))} kcal remaining`;
+  $("proteinRemaining").textContent = `${fmt(Math.max(0,120-todayProtein))} g protein to go`;
+  const mealGroups = ["Breakfast","Lunch","Snack","Dinner"];
+  const todaySorted = [...todayMeals].sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  $("todayTimeline").innerHTML = mealGroups.map(group=>{
+    const entries=todaySorted.filter(m=>m.type===group); if(!entries.length)return "";
+    const groupKcal=entries.reduce((sum,m)=>sum+Number(m.calories||0),0);
+    const groupProtein=entries.reduce((sum,m)=>sum+Number(m.protein||0),0);
+    return `<div class="timeline-group"><div class="timeline-group-head"><strong>${group==="Snack"?"Snacks":group}</strong><span>${fmt(groupKcal)} kcal · ${Math.round(groupProtein)} g protein</span></div>${entries.map(m=>`<div class="timeline-entry"><span>${escapeHTML(m.time||"")} · ${escapeHTML(m.food)}</span><b>${fmt(m.calories)} kcal</b></div>`).join("")}</div>`;
+  }).join("") || `<p class="empty">Nothing logged yet. Your meals will appear here.</p>`;
   const selected = meals.filter(m=>m.date>=start && m.date<=end).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
   const kcal = selected.reduce((s,m)=>s+Number(m.calories||0),0);
   const protein = selected.reduce((s,m)=>s+Number(m.protein||0),0);
@@ -74,9 +98,12 @@ async function render() {
     return `<div class="day-row"><span class="day-name">${fmtDate(date,{weekday:"short"})}</span><div><div class="day-track"><i style="width:${Math.min(100,c/1600*100)}%"></i></div><span class="muted">${fmt(c)} kcal · ${Math.round(p)} g protein</span></div><span class="day-values">${day.length} ${day.length===1?"meal":"meals"}</span></div>`;
   }).join("");
   $("entryCount").textContent = `${selected.length} ${selected.length===1?"entry":"entries"}`;
-  $("mealList").innerHTML = selected.length ? selected.map(m=>`<div class="meal-item"><div><strong>${escapeHTML(m.food)}</strong><div class="meal-meta">${escapeHTML(m.type)} · ${fmtDate(m.date,{weekday:"short",day:"numeric",month:"short"})} · ${escapeHTML(m.time)}${m.estimated?" · estimate":""}</div><button class="delete-btn" data-delete-meal="${m.id}">Delete</button></div><div class="meal-nutrition"><b>${fmt(m.calories)} kcal</b>${Number(m.protein).toFixed(1).replace(/\.0$/,"")} g protein</div></div>`).join("") : `<p class="empty">No meals logged for this week yet.</p>`;
+  $("mealList").innerHTML = selected.length ? selected.map(m=>`<div class="meal-item"><div><strong>${escapeHTML(m.food)}</strong><div class="meal-meta">${escapeHTML(m.type)} · ${fmtDate(m.date,{weekday:"short",day:"numeric",month:"short"})} · ${escapeHTML(m.time)}${m.estimated?" · estimate":""}</div><button class="delete-btn" data-save-favorite="${m.id}">♡ Save favourite</button> <button class="delete-btn" data-delete-meal="${m.id}">Delete</button></div><div class="meal-nutrition"><b>${fmt(m.calories)} kcal</b>${Number(m.protein).toFixed(1).replace(/\.0$/ ,"")} g protein</div></div>`).join("") : `<p class="empty">No meals logged for this week yet.</p>`;
+  $("favoritesList").innerHTML = favorites.length ? favorites.map(f=>`<div class="favorite-item"><div><strong>${escapeHTML(f.food)}</strong><div class="meal-meta">${fmt(f.calories)} kcal · ${Number(f.protein).toFixed(1)} g protein</div></div><div class="favorite-actions"><button class="button button-secondary favorite-add" data-add-favorite="${f.id}">＋ Add</button><button class="delete-btn" data-delete-favorite="${f.id}" aria-label="Delete favourite">✕</button></div></div>`).join("") : `<p class="empty">Save a meal from your diary to see it here.</p>`;
   $("latestWeight").textContent = weights.length ? `Latest entry: ${weights.sort((a,b)=>(b.date).localeCompare(a.date))[0].kg} kg` : "No weight entries yet.";
   const recentWorkouts = workouts.filter(w=>w.date>=start&&w.date<=end).sort((a,b)=>b.date.localeCompare(a.date));
+  $("activityCount").textContent = recentWorkouts.length;
+  $("activitySummary").textContent = recentWorkouts.length ? `${recentWorkouts.length} ${recentWorkouts.length===1?"workout":"workouts"} logged · Samsung Health connection planned` : "Log a workout to track your weekly activity";
   $("workoutList").innerHTML = recentWorkouts.map(w=>`<div class="meal-item"><div><strong>${escapeHTML(w.name)}</strong><div class="meal-meta">${fmtDate(w.date,{weekday:"short",day:"numeric",month:"short"})}</div></div><button class="delete-btn" data-delete-workout="${w.id}">Delete</button></div>`).join("") || `<p class="empty">No workouts logged this week.</p>`;
 }
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -128,7 +155,7 @@ async function showMealEstimate() {
   if(!raw){$("estimateResults").innerHTML='<p class="empty">Enter ingredients and quantities first.</p>';return;}
   const button=$("estimateMealBtn");
   button.disabled=true;
-  button.textContent="✦ Asking FitMamacita AI…";
+  button.textContent="Estimating…";
   $("estimateResults").innerHTML='<p class="muted">Analysing your meal. Please wait…</p>';
   try {
     const res=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:raw})});
@@ -161,11 +188,23 @@ $("estimateMealBtn").addEventListener("click",showMealEstimate);
 
 $("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  await add("meals",{food:$("foodName").value.trim(),type:$("mealType").value,date:$("mealDate").value,time:$("mealTime").value,calories:Number($("mealCalories").value),protein:Number($("mealProtein").value),estimated:$("estimated").checked,createdAt:new Date().toISOString()});
+  const time = $("mealTime").value || nowTime();
+  const type = time < "12:00" ? "Breakfast" : time < "14:00" ? "Lunch" : time < "19:00" ? "Snack" : "Dinner";
+  await add("meals",{food:$("foodName").value.trim(),type,date:todayISO(),time,calories:Number($("mealCalories").value),protein:Number($("mealProtein").value),estimated:$("estimated").checked,createdAt:new Date().toISOString()});
   $("foodName").value="";$("mealCalories").value="";$("mealProtein").value="";$("estimated").checked=false;
   await render();
 });
-$("mealList").addEventListener("click",async e=>{const id=e.target.dataset.deleteMeal;if(id){if(confirm("Delete this meal entry?")){await remove("meals",id);render();}}});
+$("mealList").addEventListener("click",async e=>{
+  const deleteId=e.target.dataset.deleteMeal, saveId=e.target.dataset.saveFavorite;
+  if(deleteId){if(confirm("Delete this meal entry?")){await remove("meals",deleteId);render();}}
+  if(saveId){const meal=(await all("meals")).find(m=>m.id===Number(saveId));if(meal){const existing=await all("favorites");if(existing.some(f=>f.food===meal.food)){alert("This meal is already in your favourites.");return;}await add("favorites",{food:meal.food,calories:Number(meal.calories),protein:Number(meal.protein),estimated:!!meal.estimated});render();}}
+});
+$("favoritesList").addEventListener("click",async e=>{
+  const addId=e.target.dataset.addFavorite,deleteId=e.target.dataset.deleteFavorite;
+  if(addId){const f=(await all("favorites")).find(x=>x.id===Number(addId));if(!f)return;const factor=Number(prompt("Portion multiplier? Enter 1 for the saved portion, 0.5 for half, or 1.5 for one and a half portions.","1"));if(!Number.isFinite(factor)||factor<=0)return;const time=nowTime(),type=time<"12:00"?"Breakfast":time<"14:00"?"Lunch":time<"19:00"?"Snack":"Dinner";await add("meals",{food:f.food,type,date:todayISO(),time,calories:Math.round(f.calories*factor),protein:Number((f.protein*factor).toFixed(1)),estimated:f.estimated,createdAt:new Date().toISOString()});await render();}
+  if(deleteId&&confirm("Remove this favourite?")){await remove("favorites",deleteId);render();}
+});
+$("repeatYesterdayBtn").addEventListener("click",async()=>{const yesterday=addDays(todayISO(),-1);const previous=(await all("meals")).filter(m=>m.date===yesterday);if(!previous.length){alert("There are no meals saved for yesterday.");return;}if(!confirm(`Copy ${previous.length} meal${previous.length===1?"":"s"} from yesterday to today? You can delete any you don't need.`))return;for(const m of previous){const copy={...m,date:todayISO(),createdAt:new Date().toISOString()};delete copy.id;await add("meals",copy);}await render();});
 $("weightForm").addEventListener("submit",async e=>{e.preventDefault();await add("weights",{kg:Number($("weightValue").value),date:$("weightDate").value});$("weightValue").value="";render();});
 $("workoutForm").addEventListener("submit",async e=>{e.preventDefault();await add("workouts",{name:$("workoutName").value.trim(),date:$("workoutDate").value});$("workoutName").value="";render();});
 $("workoutList").addEventListener("click",async e=>{const id=e.target.dataset.deleteWorkout;if(id&&confirm("Delete this workout?")){await remove("workouts",id);render();}});
@@ -174,7 +213,7 @@ $("nextWeek").onclick=()=>{currentWeekOffset++;render();};
 $("thisWeek").onclick=()=>{currentWeekOffset=0;render();};
 
 $("exportBtn").onclick=async()=>{
-  const data={app:"FitMamacita",version:1,exportedAt:new Date().toISOString(),meals:await all("meals"),weights:await all("weights"),workouts:await all("workouts")};
+  const data={app:"FitMamacita",version:1,exportedAt:new Date().toISOString(),meals:await all("meals"),weights:await all("weights"),workouts:await all("workouts"),favorites:await all("favorites")};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=`fitmamacita-backup-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);
@@ -186,8 +225,8 @@ $("importFile").addEventListener("change",async e=>{
     const data=JSON.parse(await file.text());
     if(data.app!=="FitMamacita"||!Array.isArray(data.meals)||!Array.isArray(data.weights)||!Array.isArray(data.workouts))throw new Error("This doesn't look like a FitMamacita backup.");
     if(!confirm("Import this backup? Existing entries will be kept; imported entries will be added."))return;
-    for(const store of ["meals","weights","workouts"]){
-      for(const item of data[store]){
+    for(const store of ["meals","weights","workouts","favorites"]){
+      for(const item of (data[store]||[])){
         const copy={...item};delete copy.id;await add(store,copy);
       }
     }
@@ -204,7 +243,7 @@ $("installBtn").addEventListener("click",async()=>{
 
 async function start(){
   db=await openDB();
-  $("mealDate").value=todayISO();$("mealTime").value=nowTime();
+  $("mealTime").value=nowTime();
   $("weightDate").value=todayISO();$("workoutDate").value=todayISO();
   await render();
   if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(console.warn);
