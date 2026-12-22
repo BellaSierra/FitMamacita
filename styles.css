@@ -79,3 +79,15 @@ main{padding-bottom:16px}
 .today-card{margin-bottom:0}
 @media(max-width:430px){.form-grid{grid-template-columns:.78fr 1fr 1fr;gap:7px}.form-grid label{font-size:.72rem}.form-grid input{padding:10px 8px;font-size:.86rem}}
 @media(min-width:760px){.bottom-nav{bottom:16px}}
+
+
+/* Daily nutrition progress: compact horizontal bars */
+.today-bars{display:grid;gap:17px;margin:20px 1px 16px}
+.today-bar-item{display:grid;gap:6px}
+.today-bar-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;color:#fff;font-size:.88rem;font-weight:750}
+.today-bar-heading strong{font-size:1rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.today-bar-heading small{font-size:.72rem;font-weight:500;color:#e8cbd6}
+.today-bar-track{height:12px;background:rgba(255,255,255,.17);border:1px solid rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+.today-bar-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0a9c2,#f7d0df);border-radius:99px;transition:width .35s ease}
+.today-bar-track.protein i{background:linear-gradient(90deg,#e8c38d,#f7e2bc)}
+.today-bar-detail{font-size:.68rem;color:#e8cbd6;text-align:right;font-variant-numeric:tabular-nums}
