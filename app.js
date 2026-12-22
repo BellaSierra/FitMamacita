@@ -69,10 +69,10 @@ async function render() {
   $("todayDate").textContent = fmtDate(today,{weekday:"long",day:"numeric",month:"long"});
   $("todayCalories").textContent = fmt(todayKcal);
   $("todayProtein").textContent = Math.round(todayProtein);
-  $("todayCaloriesRing").style.setProperty("--ring-progress",`${caloriePct*3.6}deg`);
-  $("todayProteinRing").style.setProperty("--ring-progress",`${proteinPct*3.6}deg`);
-  $("todayCaloriesDetail").textContent = `of 1,600 kcal · ${Math.round(caloriePct)}%`;
-  $("todayProteinDetail").textContent = `of 120 g · ${Math.round(proteinPct)}%`;
+  $("todayCaloriesBar").style.width = `${caloriePct}%`;
+  $("todayProteinBar").style.width = `${proteinPct}%`;
+  $("todayCaloriesDetail").textContent = `${fmt(Math.max(0,1600-todayKcal))} kcal left · ${Math.round(caloriePct)}%`;
+  $("todayProteinDetail").textContent = `${Math.max(0,Math.round(120-todayProtein))} g to goal · ${Math.round(proteinPct)}%`;
   $("todayMeals").textContent = `${todayMeals.length} ${todayMeals.length===1?"meal":"meals"} logged`;
   $("todayRemaining").textContent = `${fmt(Math.max(0,1600-todayKcal))} kcal remaining`;
   const mealGroups = ["Breakfast","Lunch","Snack","Dinner"];
