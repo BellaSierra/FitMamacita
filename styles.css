@@ -133,3 +133,16 @@ main{padding-bottom:16px}
 .preview-heading strong{color:var(--wine);font-family:Georgia,serif;font-size:1.05rem}
 .recipe-preview>p{margin:0}.recipe-preview .button-row{margin-top:2px}.import-success{color:#397451}
 @media(max-width:390px){.recipe-import-head{align-items:flex-start}.recipe-import-head .button{padding:7px 9px}}
+
+
+/* Friendly ingredient rows */
+.ingredient-section{display:grid;gap:9px;padding:12px;background:#fffafd;border:1px solid #f0dce5;border-radius:14px}
+.ingredient-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--wine);font-size:.84rem;font-weight:800}
+.ingredient-section-heading small{font-size:.68rem;font-weight:500;color:#9a7b89;text-align:right}
+.ingredient-rows{display:grid;gap:7px}
+.ingredient-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,.38fr) 30px;gap:7px;align-items:center}
+.ingredient-row input{width:100%;min-width:0;padding:10px 9px;border:1px solid #ead8e1;border-radius:10px;background:#fff;font-size:.83rem;color:#4b303d}
+.ingredient-row input:focus{outline:2px solid #e8b9ca;outline-offset:1px}
+.ingredient-remove{width:30px;height:36px;border:0;border-radius:9px;background:#f8edf1;color:#9a536f;font-size:1.15rem}
+.ingredient-add{justify-self:start;border:0;background:transparent;color:#98516e;font-size:.78rem;font-weight:800;padding:4px 2px;cursor:pointer}
+@media(max-width:380px){.ingredient-row{grid-template-columns:minmax(0,1fr) minmax(72px,.42fr) 28px;gap:5px}.ingredient-row input{padding:9px 7px;font-size:.78rem}}
