@@ -63,6 +63,17 @@
     <section class="card tab-panel recipes-panel" data-tab-panel="recipes">
       <div class="section-title"><h2>My cookbook</h2><span class="pill">Personal recipes</span></div>
       <p class="muted small">Your recipes are saved on this device. Add ingredients and nutrition whenever you're ready.</p>
+      <section class="recipe-import">
+        <div class="recipe-import-head"><div><strong>Import a recipe</strong><p class="muted small">Use a photo, website link or copied recipe.</p></div><button id="toggleRecipeImport" class="button button-secondary" type="button" aria-expanded="false">＋ Import</button></div>
+        <div id="recipeImportPanel" hidden>
+          <label>Import from<select id="recipeSourceType"><option value="image">Photo or screenshot</option><option value="url">Recipe website link</option><option value="text">Pasted recipe text</option></select></label>
+          <div id="recipeImageSource"><label>Choose a recipe photo<input id="recipeImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="muted small">Clear image, maximum 5 MB.</p></div>
+          <div id="recipeUrlSource" hidden><label>Recipe website URL<input id="recipeUrl" type="url" inputmode="url" placeholder="https://example.com/recipe"></label></div>
+          <div id="recipeTextSource" hidden><label>Paste the recipe<textarea id="recipeText" rows="5" placeholder="Paste ingredients, quantities and preparation…"></textarea></label></div>
+          <button id="importRecipeBtn" class="button button-primary" type="button">✦ Extract recipe with AI</button>
+          <p id="recipeImportStatus" class="small muted" aria-live="polite"></p><div id="recipeImportPreview"></div>
+        </div>
+      </section>
       <form id="recipeForm" class="recipe-form">
         <label>Recipe name
           <input id="recipeName" name="name" required maxlength="120" placeholder="e.g. Salmon with roasted vegetables">
