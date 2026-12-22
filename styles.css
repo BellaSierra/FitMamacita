@@ -98,3 +98,24 @@ main{padding-bottom:16px}
 .today-date{color:#f5dce5;font-size:.88rem;font-weight:750;letter-spacing:.1px;margin:0}
 .today-live{font-size:.58rem;letter-spacing:.8px;padding:4px 7px;white-space:nowrap}
 .today-actions{margin-left:auto}
+
+/* Personal cookbook */
+.recipes-panel{display:grid;gap:14px}
+.recipe-form,.recipe-edit-form{display:grid;gap:11px}
+.recipe-form{padding:14px;background:#fff9fb;border:1px solid #f0dce5;border-radius:16px}
+.recipe-form textarea,.recipe-edit-form textarea{resize:vertical;min-height:66px}
+.recipe-nutrition-grid{grid-template-columns:.75fr 1fr 1fr;gap:8px}
+.recipe-nutrition-grid label{font-size:.76rem}
+.recipe-nutrition-grid input{padding:10px 8px;font-size:.88rem;min-width:0}
+.recipe-list-heading{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.recipe-list-heading h3{margin:0;font-size:1rem;color:var(--wine)}
+.recipes-list{display:grid;gap:10px}
+.recipe-item{padding:13px;background:#fff;border:1px solid #ecd9e2;border-radius:15px}
+.recipe-item-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.recipe-item h4{margin:0;color:var(--wine);font-size:.95rem}
+.recipe-item .meal-meta{margin:4px 0 0}
+.recipe-details{margin-top:10px;border-top:1px solid #f1e4e9;padding-top:9px}
+.recipe-details summary{color:var(--wine);font-size:.82rem;font-weight:750;cursor:pointer}
+.recipe-edit-form{padding-top:12px}
+.recipe-edit-form label{font-size:.82rem}
+@media(max-width:430px){.recipe-nutrition-grid{gap:6px}.recipe-nutrition-grid label{font-size:.68rem}.recipe-nutrition-grid input{font-size:.8rem;padding:9px 6px}}
