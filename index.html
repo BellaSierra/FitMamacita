@@ -21,8 +21,14 @@
   </header>
 
   <main>
-    <section class="card">
-      <div class="section-title"><h2>Log a meal</h2><span class="sparkle">✦</span></div>
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-tab active" data-tab-target="home" aria-current="page"><span>⌂</span><small>Home</small></button>
+      <button class="nav-tab" data-tab-target="diary"><span>▤</span><small>Diary</small></button>
+      <button class="nav-tab" data-tab-target="saved"><span>♡</span><small>Saved</small></button>
+      <button class="nav-tab" data-tab-target="recipes"><span>♧</span><small>Recipes</small></button>
+      <button class="nav-tab" data-tab-target="progress"><span>◷</span><small>Progress</small></button>
+    </nav>
+    <section class="card tab-panel active" data-tab-panel="home">
       <div class="smart-entry">
         <div class="smart-entry-heading"><label for="quickMealText">Describe your meal</label><span class="ai-tag">✦ AI</span></div>
         <div class="smart-entry-input"><textarea id="quickMealText" rows="1" placeholder="What did you eat? e.g. salmon, potatoes and carrots"></textarea><button id="estimateMealBtn" class="button button-secondary" type="button">Estimate</button></div>
@@ -48,29 +54,38 @@
       </form>
     </section>
 
-    <section class="card favorites-card">
+    <section class="card favorites-card tab-panel" data-tab-panel="saved">
       <div class="section-title"><h2>Quick add favourites</h2><span class="pill">Saved meals</span></div>
       <p class="muted small">Save meals you eat often and add them to today in one tap.</p>
       <div id="favoritesList" class="favorites-list"><p class="empty">Your favourites will appear here.</p></div>
     </section>
 
-    <section class="today-card" aria-labelledby="todayTitle">
+    <section class="card tab-panel" data-tab-panel="recipes">
+      <div class="section-title"><h2>Recipes</h2><span class="pill">Coming next</span></div>
+      <p class="muted">Your recipe collection will live here. We'll add saved recipes, ingredients, nutrition per serving and the option to log a recipe to your diary.</p>
+    </section>
+
+    <section class="today-card tab-panel" data-tab-panel="home" aria-labelledby="todayTitle">
       <div class="today-heading"><div><p class="eyebrow">YOUR DAILY CHECK-IN</p><h2 id="todayTitle">Today</h2><p id="todayDate" class="today-date"></p></div><div class="today-actions"><button id="repeatYesterdayBtn" class="today-action">↻ Repeat yesterday</button><span class="today-live">● TODAY</span></div></div>
       <div class="today-rings">
         <div class="ring-item"><div class="progress-ring" id="todayCaloriesRing" style="--ring-progress:0deg"><div class="ring-center"><strong id="todayCalories">0</strong><span>kcal</span></div></div><div class="ring-label">Calories</div><div class="ring-detail" id="todayCaloriesDetail">of 1,600 kcal</div></div>
         <div class="ring-item"><div class="progress-ring protein-ring" id="todayProteinRing" style="--ring-progress:0deg"><div class="ring-center"><strong id="todayProtein">0</strong><span>grams</span></div></div><div class="ring-label">Protein</div><div class="ring-detail" id="todayProteinDetail">of 120 g</div></div>
       </div>
       <div class="today-foot"><span id="todayMeals">0 meals logged</span><span id="todayRemaining">1,600 kcal remaining</span></div>
-      <div class="protein-focus"><strong id="proteinRemaining">120 g protein to go</strong><span>Protein focus</span></div>
       <div class="today-timeline"><div class="timeline-heading"><h3>Today's meals</h3><span class="timeline-hint">By meal time</span></div><div id="todayTimeline" class="timeline-list"><p class="empty">Nothing logged yet.</p></div></div>
     </section>
 
-    <section class="card">
+    <section class="activity-mini tab-panel" data-tab-panel="home">
+      <div><span class="activity-icon">✦</span><strong>Activity this week</strong><p id="activitySummary">No workouts logged yet</p></div>
+      <span class="activity-count" id="activityCount">0</span>
+    </section>
+
+    <section class="card tab-panel" data-tab-panel="diary">
       <div class="section-title"><h2>Food diary</h2><span id="entryCount" class="pill">0 entries</span></div>
       <div id="mealList" class="meal-list"><p class="empty">No meals logged for this week yet.</p></div>
     </section>
 
-    <section class="week-panel">
+    <section class="week-panel tab-panel" data-tab-panel="progress">
     <section class="hero card">
       <div>
         <p class="eyebrow">YOUR WEEK AT A GLANCE</p>
@@ -82,11 +97,6 @@
         <button id="thisWeek">This week</button>
         <button id="nextWeek" aria-label="Next week">›</button>
       </div>
-    </section>
-
-    <section class="activity-mini">
-      <div><span class="activity-icon">✦</span><strong>Activity this week</strong><p id="activitySummary">No workouts logged yet</p></div>
-      <span class="activity-count" id="activityCount">0</span>
     </section>
 
     <section class="stats-grid">
@@ -108,8 +118,8 @@
     </section>
     </section>
 
-    <section class="card">
-      <div class="section-title"><h2>Progress & activity</h2></div>
+    <section class="card tab-panel" data-tab-panel="progress">
+      <div class="section-title"><h2>Weight & workouts</h2></div>
       <form id="weightForm" class="inline-form">
         <label>Weight (kg)<input id="weightValue" type="number" min="0" max="500" step="0.1" placeholder="76.0" required></label>
         <label>Date<input id="weightDate" type="date" required></label>
@@ -125,7 +135,7 @@
       <div id="workoutList" class="simple-list"></div>
     </section>
 
-    <section class="card privacy-card">
+    <section class="card privacy-card tab-panel" data-tab-panel="progress">
       <div class="section-title"><h2>Your data</h2><span>🔐</span></div>
       <p class="muted">Your diary is saved in this browser on this device. It is not sent to FitMamacita or a database server. Export a backup regularly, especially before changing or clearing your browser.</p>
       <div class="button-row">
