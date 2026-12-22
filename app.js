@@ -112,7 +112,11 @@ async function render() {
     <details class="recipe-details"><summary>${r.ingredients?"View / edit recipe":"Add ingredients and details"}</summary>
       <form class="recipe-edit-form" data-recipe-id="${r.id}">
         <label>Recipe name<input name="name" required maxlength="120" value="${escapeHTML(r.name)}"></label>
-        <label>Ingredients and quantities<textarea name="ingredients" rows="3" placeholder="List each ingredient and quantity">${escapeHTML(r.ingredients||"")}</textarea></label>
+        <div class="ingredient-section">
+          <div class="ingredient-section-heading"><span>Ingredients</span><small>Ingredient · quantity</small></div>
+          ${ingredientEditorMarkup(r.ingredients||"")}
+          <textarea name="ingredients" hidden></textarea>
+        </div>
         <label>Preparation<textarea name="instructions" rows="2" placeholder="Preparation steps (optional)">${escapeHTML(r.instructions||"")}</textarea></label>
         <div class="form-grid recipe-nutrition-grid">
           <label>Servings<input name="servings" type="number" min="1" step="1" value="${r.servings||1}" required></label>
@@ -130,6 +134,38 @@ async function render() {
   $("workoutList").innerHTML = recentWorkouts.map(w=>`<div class="meal-item"><div><strong>${escapeHTML(w.name)}</strong><div class="meal-meta">${fmtDate(w.date,{weekday:"short",day:"numeric",month:"short"})}</div></div><button class="delete-btn" data-delete-workout="${w.id}">Delete</button></div>`).join("") || `<p class="empty">No workouts logged this week.</p>`;
 }
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function parseIngredientLine(line){
+ const text=String(line||"").trim();if(!text)return {name:"",amount:""};
+ const split=text.match(/^(.+?)\s+[—–-]\s+(.+)$/);
+ if(split)return {name:split[1].trim(),amount:split[2].trim()};
+ const leading=text.match(/^([\d½¼¾⅓⅔.,/]+\s*(?:(?:g|kg|mg|ml|l|dl|tsp|tbsp|teaspoons?|tablespoons?|cups?|oz|lb|pinch|cloves?)\b\s*)?)(.+)$/i);
+ if(leading)return {amount:leading[1].trim(),name:leading[2].trim()};
+ return {name:text,amount:""};
+}
+function ingredientEditorMarkup(raw){
+ const lines=Array.isArray(raw)?raw.map(x=>typeof x==="string"?x:[x.amount||x.quantity||"",x.name||x.ingredient||""].filter(Boolean).join(" — ")):String(raw||"").split(/\r?\n/);
+ const rows=lines.map(parseIngredientLine).filter(x=>x.name||x.amount);
+ if(!rows.length)rows.push({name:"",amount:""});
+ return '<div class="ingredient-rows">'+rows.map(ingredientRowMarkup).join("")+'</div><button class="ingredient-add" type="button" data-add-ingredient>＋ Add ingredient</button>';
+}
+function ingredientRowMarkup(item){
+ return '<div class="ingredient-row"><input class="ingredient-name" type="text" placeholder="e.g. Salmon" aria-label="Ingredient" value="'+escapeHTML(item.name||"")+'"><input class="ingredient-amount" type="text" placeholder="150 g" aria-label="Quantity" value="'+escapeHTML(item.amount||"")+'"><button class="ingredient-remove" type="button" data-remove-ingredient aria-label="Remove ingredient">×</button></div>';
+}
+function syncIngredientField(form){
+ const hidden=form.querySelector('textarea[name="ingredients"]');
+ if(!hidden)return;
+ hidden.value=[...form.querySelectorAll(".ingredient-row")].map(row=>{
+  const name=row.querySelector(".ingredient-name").value.trim(),amount=row.querySelector(".ingredient-amount").value.trim();
+  return name?(amount?name+" — "+amount:name):"";
+ }).filter(Boolean).join("\n");
+}
+document.addEventListener("click",e=>{
+ const addButton=e.target.closest("[data-add-ingredient]");
+ if(addButton){const section=addButton.closest(".ingredient-section"),rows=section.querySelector(".ingredient-rows");rows.insertAdjacentHTML("beforeend",ingredientRowMarkup({name:"",amount:""}));rows.lastElementChild.querySelector(".ingredient-name").focus();}
+ const removeButton=e.target.closest("[data-remove-ingredient]");
+ if(removeButton){const rows=removeButton.closest(".ingredient-rows");removeButton.closest(".ingredient-row").remove();if(!rows.children.length)rows.insertAdjacentHTML("beforeend",ingredientRowMarkup({name:"",amount:""}));}
+});
 
 
 // Offline-first food estimator. Values are approximate per 100 g/ml and intentionally
@@ -224,13 +260,13 @@ $("mealList").addEventListener("click",async e=>{
 });
 $("recipeForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const form=e.currentTarget, data=new FormData(form);
+  const form=e.currentTarget;syncIngredientField(form);const data=new FormData(form);
   await add("recipes",{name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),createdAt:new Date().toISOString()});
   form.reset();form.elements.servings.value=1;await render();
 });
 $("recipesList").addEventListener("submit",async e=>{
   const form=e.target.closest(".recipe-edit-form");if(!form)return;e.preventDefault();
-  const data=new FormData(form),id=Number(form.dataset.recipeId),old=(await all("recipes")).find(r=>r.id===id);if(!old)return;
+  syncIngredientField(form);const data=new FormData(form),id=Number(form.dataset.recipeId),old=(await all("recipes")).find(r=>r.id===id);if(!old)return;
   await put("recipes",{...old,name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein"))});
   await render();
 });
@@ -259,7 +295,11 @@ function recipePreviewMarkup(recipe,notes){
   <div class="preview-heading"><strong>Review your recipe</strong><span class="pill">AI draft</span></div>
   <p class="muted small">Check quantities and steps against the original. Nothing is saved until you press Save.</p>
   <label>Recipe name<input name="name" required maxlength="120" value="${escapeHTML(recipe.name||recipe.title||"Imported recipe")}"></label>
-  <label>Ingredients and quantities<textarea name="ingredients" rows="6">${escapeHTML(ingredients)}</textarea></label>
+  <div class="ingredient-section">
+   <div class="ingredient-section-heading"><span>Ingredients</span><small>Check every quantity</small></div>
+   ${ingredientEditorMarkup(ingredients)}
+   <textarea name="ingredients" hidden></textarea>
+  </div>
   <label>Preparation<textarea name="instructions" rows="5">${escapeHTML(instructions)}</textarea></label>
   <div class="form-grid recipe-nutrition-grid">
    <label>Servings<input name="servings" type="number" min="1" step="1" value="${Number.isFinite(servings)&&servings>0?servings:1}" required></label>
@@ -271,7 +311,7 @@ function recipePreviewMarkup(recipe,notes){
  </form>`;
  $("recipePreviewForm").dataset.nutritionEstimated=String(estimated);
  $("recipePreviewForm").addEventListener("submit",async e=>{
-  e.preventDefault();const form=e.currentTarget,data=new FormData(form);
+  e.preventDefault();const form=e.currentTarget;syncIngredientField(form);const data=new FormData(form);
   await add("recipes",{name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),nutritionEstimated:form.dataset.nutritionEstimated==="true",createdAt:new Date().toISOString()});
   $("recipeImportPreview").innerHTML="";$("recipeImportStatus").textContent="Recipe saved to your cookbook.";$("recipeImportStatus").className="small import-success";await render();
  });
