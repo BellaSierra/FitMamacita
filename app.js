@@ -349,6 +349,7 @@ function recipePreviewMarkup(recipe,notes){
   <p class="muted small">Check quantities and steps against the original. Nothing is saved until you press Save.</p>
   <label>Recipe name<input name="name" required maxlength="120" value="${escapeHTML(recipe.name||recipe.title||"Imported recipe")}"></label>
   <label>Tags<input name="tags" list="recipeTagSuggestions" placeholder="High protein, Low carb, Quick"><small class="muted">Separate tags with commas. You can add your own.</small></label>
+  <label>Tags<input name="tags" list="recipeTagSuggestions" placeholder="High protein, Low carb, Quick"><small class="muted">Separate tags with commas. You can add your own.</small></label>
   <div class="ingredient-section">
    <div class="ingredient-section-heading"><span>Ingredients</span><small>Check every quantity</small></div>
    ${ingredientEditorMarkup(ingredients)}
