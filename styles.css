@@ -244,3 +244,9 @@ main{padding-bottom:16px}
 .mealprep-panel.tab-panel>.meal-prep-panel{padding:0;border:0;background:transparent}
 .today-entry-panel{margin-bottom:12px}
 @media(max-width:390px){.monthly-stats article{padding:10px}.monthly-stats article strong{font-size:1rem}.training-bars{gap:4px}.training-bar-col small{font-size:.52rem}}
+
+.analytics-panel{display:grid;gap:20px;padding:20px}.analytics-weight-chart{padding:18px;min-height:190px}.analytics-training{margin:0}.analytics-training .training-chart{padding:18px}.monthly-progress-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.today-tracking{display:grid;gap:12px;margin-top:12px}.today-tracking .section-title{margin-bottom:0}.today-workout-form{border-top:1px solid var(--line);padding-top:12px}
+.meal-group-icon{margin-right:4px}.prep-or{text-align:center;color:#a17b8b;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.week-panel .hero{display:flex;align-items:center;justify-content:space-between;gap:8px}.week-panel .hero h2{font-size:.9rem;white-space:nowrap}.week-panel .hero .muted{font-size:.68rem}.week-panel .week-nav{display:flex;flex-shrink:0;gap:3px}.week-panel .week-nav button{padding:5px 6px;font-size:.68rem}.week-panel .eyebrow{font-size:.5rem}
+@media(max-width:430px){main{padding-left:11px;padding-right:11px}.card{padding:13px}.week-panel .hero{padding:8px 7px;gap:4px}.week-panel .hero h2{font-size:.76rem;letter-spacing:-.3px}.week-panel .hero .muted{font-size:.58rem}.week-panel .week-nav{gap:2px}.week-panel .week-nav button{padding:5px 4px;font-size:.6rem}.week-panel .eyebrow{font-size:.44rem;letter-spacing:.2px}.analytics-panel{padding:13px;gap:14px}.analytics-weight-chart{padding:11px;min-height:165px}}
