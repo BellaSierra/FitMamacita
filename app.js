@@ -125,6 +125,8 @@ async function render() {
     plannerSelect.innerHTML='<option value="">Choose a recipe</option>'+recipes.map(r=>'<option value="'+r.id+'">'+escapeHTML(r.name)+'</option>').join("");
     if(recipes.some(r=>String(r.id)===previous))plannerSelect.value=previous;
   }
+  const editRecipeSelect=$("plannerEditForm")?.elements.recipeId;
+  if(editRecipeSelect){const selectedRecipe=editRecipeSelect.value;editRecipeSelect.innerHTML='<option value="">Choose a recipe</option>'+recipes.map(r=>'<option value="'+r.id+'">'+escapeHTML(r.name)+'</option>').join("");if(recipes.some(r=>String(r.id)===selectedRecipe))editRecipeSelect.value=selectedRecipe;}
   const prepForm=$("mealPrepForm");
   if(prepForm && !prepForm.elements.date.value)prepForm.elements.date.value=todayISO();
   const plannedWorkoutForm=$("plannedWorkoutForm");
