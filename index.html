@@ -235,6 +235,25 @@
     </section>
   </main>
 
+
+    <dialog id="plannerEditDialog" class="planner-edit-dialog">
+      <form id="plannerEditForm" class="planner-edit-form">
+        <div class="planner-edit-heading"><h3 id="plannerEditTitle">Edit planned item</h3><button id="plannerEditCancel" type="button" aria-label="Close">✕</button></div>
+        <input type="hidden" name="id"><input type="hidden" name="kind">
+        <label>Day<input name="date" type="date" required></label>
+        <div id="plannerEditMealFields" class="planner-edit-fields">
+          <label>Saved recipe (optional)<select name="recipeId"><option value="">Choose a recipe</option></select></label>
+          <label>Meal / comment<input name="note" maxlength="160" placeholder="e.g. Dinner out with friends"></label>
+          <div class="form-grid meal-prep-fields"><label>Servings<input name="servings" type="number" min="0.5" step="0.5" value="1"></label><label>Meal<select name="type"><option>Lunch</option><option>Dinner</option><option>Breakfast</option><option>Snack</option></select></label></div>
+        </div>
+        <div id="plannerEditWorkoutFields" class="planner-edit-fields" hidden>
+          <label>Workout<input name="name" maxlength="100" placeholder="e.g. Upper body + StairMaster"></label>
+          <label>Time (optional)<input name="time" type="time"></label>
+          <label>Notes (optional)<input name="notes" maxlength="160" placeholder="e.g. 40 min, focus on back"></label>
+        </div>
+        <button id="plannerEditSubmit" class="button button-primary" type="submit">Save changes</button>
+      </form>
+    </dialog>
   <footer><p>FitMamacita · Private by design · Your data stays yours</p></footer>
   <script src="app.js"></script>
 </body>
