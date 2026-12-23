@@ -132,15 +132,17 @@ async function render() {
   const plannedWorkoutForm=$("plannedWorkoutForm");
   if(plannedWorkoutForm && !plannedWorkoutForm.elements.date.value)plannedWorkoutForm.elements.date.value=todayISO();
   const planned=mealPrep.filter(p=>p.date>=start&&p.date<=end).sort((a,b)=>(a.date+(a.kind==="workout"?"0":pSortType(a.type))).localeCompare(b.date+(b.kind==="workout"?"0":pSortType(b.type))));
-  const plannedCount=planned.length;
-  $("mealPrepCount").textContent=plannedCount+" planned";
+  const plannedMeals=planned.filter(p=>p.kind!=="workout"&&!p.completedAt).length;
+  const plannedWorkouts=planned.filter(p=>p.kind==="workout"&&!p.completedAt).length;
+  const completedCount=planned.filter(p=>!!p.completedAt).length;
+  $("mealPrepCount").textContent=plannedMeals+" meals · "+plannedWorkouts+" workouts planned"+(completedCount?" · "+completedCount+" completed":"");
   $("mealPrepWeekLabel").textContent=fmtDate(start,{day:"numeric",month:"short"})+" – "+fmtDate(end,{day:"numeric",month:"short",year:"numeric"});
   $("mealPrepList").innerHTML=dates.map(date=>{
     const dayItems=planned.filter(p=>p.date===date);
     const isToday=date===todayISO();
     return '<article class="planner-day'+(isToday?' is-today':'')+'"><div class="planner-day-head"><span>'+fmtDate(date,{weekday:"short"})+'</span><strong>'+fmtDate(date,{day:"numeric",month:"short"})+'</strong>'+(isToday?'<small>Today</small>':'')+'</div><div class="planner-day-items">'+(dayItems.length?dayItems.map(p=>{
-      if(p.kind==="workout")return '<div class="planner-entry planner-workout"><div class="planner-entry-icon">🏋️</div><div class="planner-entry-copy"><strong>'+escapeHTML(p.name)+'</strong><small>Workout'+(p.time?' · '+escapeHTML(p.time):'')+(p.notes?' · '+escapeHTML(p.notes):'')+'</small></div><div class="planner-entry-actions"><button type="button" class="planner-edit" data-edit-prep="'+p.id+'">Edit</button><button type="button" class="planner-copy" data-copy-prep="'+p.id+'">Copy</button><button type="button" class="planner-done" data-log-planned-workout="'+p.id+'">Done</button><button type="button" class="delete-btn" data-delete-prep="'+p.id+'" aria-label="Remove workout">✕</button></div></div>';
-      return '<div class="planner-entry planner-meal"><div class="planner-entry-icon">'+({Breakfast:"☀️",Lunch:"🥗",Snack:"🍓",Dinner:"🌙"}[p.type]||"🍽️")+'</div><div class="planner-entry-copy"><strong>'+escapeHTML(p.recipeName||p.note||"Meal note")+'</strong><small>'+escapeHTML(p.type)+(p.recipeName?' · '+p.servings+' serving'+(Number(p.servings)===1?'':'s'):' · Personal note')+'</small></div><div class="planner-entry-actions"><button type="button" class="planner-edit" data-edit-prep="'+p.id+'">Edit</button><button type="button" class="planner-copy" data-copy-prep="'+p.id+'">Copy</button><button type="button" class="planner-done" data-log-prep="'+p.id+'">Eaten</button><button type="button" class="delete-btn" data-delete-prep="'+p.id+'" aria-label="Remove meal">✕</button></div></div>';
+      if(p.kind==="workout")return '<div class="planner-entry planner-workout"><div class="planner-entry-icon">🏋️</div><div class="planner-entry-copy"><strong>'+escapeHTML(p.name)+'</strong><small>Workout'+(p.time?' · '+escapeHTML(p.time):'')+(p.notes?' · '+escapeHTML(p.notes):'')+'</small></div><div class="planner-entry-actions"><button type="button" class="planner-edit" data-edit-prep="'+p.id+'">Edit</button><button type="button" class="planner-copy" data-copy-prep="'+p.id+'">Copy</button><button type="button" class="planner-done" data-log-planned-workout="'+p.id+'" '+(p.completedAt?'disabled':'')+'>'+(p.completedAt?'Done ✓':'Done')+'</button><button type="button" class="delete-btn" data-delete-prep="'+p.id+'" aria-label="Remove workout">✕</button></div></div>';
+      return '<div class="planner-entry planner-meal"><div class="planner-entry-icon">'+({Breakfast:"☀️",Lunch:"🥗",Snack:"🍓",Dinner:"🌙"}[p.type]||"🍽️")+'</div><div class="planner-entry-copy"><strong>'+escapeHTML(p.recipeName||p.note||"Meal note")+'</strong><small>'+escapeHTML(p.type)+(p.recipeName?' · '+p.servings+' serving'+(Number(p.servings)===1?'':'s'):' · Personal note')+'</small></div><div class="planner-entry-actions"><button type="button" class="planner-edit" data-edit-prep="'+p.id+'">Edit</button><button type="button" class="planner-copy" data-copy-prep="'+p.id+'">Copy</button><button type="button" class="planner-done" data-log-prep="'+p.id+'" '+(p.completedAt?'disabled':'')+'>'+(p.completedAt?'Logged ✓':'Eaten')+'</button><button type="button" class="delete-btn" data-delete-prep="'+p.id+'" aria-label="Remove meal">✕</button></div></div>';
     }).join(""):'<span class="planner-empty">Nothing planned</span>')+'</div></article>';
   }).join("");
   const tagOptions = ["High protein","Low carb","Quick","Meal prep","Vegetarian","Pescatarian","Breakfast","Lunch","Dinner"];
@@ -414,11 +416,12 @@ $("mealPrepList").addEventListener("click",async e=>{
   const workoutDoneId=e.target.closest("[data-log-planned-workout]")?.dataset.logPlannedWorkout;
   const logId=e.target.closest("[data-log-prep]")?.dataset.logPrep;
   const deleteId=e.target.closest("[data-delete-prep]")?.dataset.deletePrep;
-  if(workoutDoneId){const plannedWorkout=(await all("mealPrep")).find(p=>p.id===Number(workoutDoneId));if(!plannedWorkout)return;await add("workouts",{name:plannedWorkout.name,date:plannedWorkout.date});await remove("mealPrep",workoutDoneId);await render();alert("Workout added to your training history.");return;}
+  if(workoutDoneId){const plannedWorkout=(await all("mealPrep")).find(p=>p.id===Number(workoutDoneId));if(!plannedWorkout||plannedWorkout.completedAt)return;await add("workouts",{name:plannedWorkout.name,date:plannedWorkout.date});await put("mealPrep",{...plannedWorkout,completedAt:new Date().toISOString()});await render();alert("Workout added to your training history.");return;}
   if(logId){
     const planned=(await all("mealPrep")).find(p=>p.id===Number(logId));if(!planned||planned.kind==="workout")return;
-    await add("meals",{food:(planned.recipeName||planned.note)+(planned.recipeName&&planned.servings!==1?` · ${planned.servings} servings`:""),type:planned.type,date:todayISO(),time:nowTime(),calories:Math.round(planned.calories||0),protein:Number((planned.protein||0).toFixed(1)),estimated:!!planned.estimated,createdAt:new Date().toISOString()});
-    await remove("mealPrep",logId);await render();alert("Added to today's diary as eaten.");return;
+    if(planned.completedAt)return;
+    await add("meals",{food:(planned.recipeName||planned.note)+(planned.recipeName&&planned.servings!==1?` · ${planned.servings} servings`:""),type:planned.type,date:planned.date,time:nowTime(),calories:Math.round(planned.calories||0),protein:Number((planned.protein||0).toFixed(1)),estimated:!!planned.estimated,createdAt:new Date().toISOString()});
+    await put("mealPrep",{...planned,completedAt:new Date().toISOString()});await render();alert("Added to your diary as eaten.");return;
   }
   if(deleteId&&confirm("Remove this planned meal?")){await remove("mealPrep",deleteId);await render();}
 });
