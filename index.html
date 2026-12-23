@@ -75,9 +75,11 @@
         </div>
       </section>
       <form id="recipeForm" class="recipe-form">
+        <datalist id="recipeTagSuggestions"><option value="High protein"><option value="Low carb"><option value="Quick"><option value="Meal prep"><option value="Vegetarian"><option value="Pescatarian"><option value="Breakfast"><option value="Lunch"><option value="Dinner"></datalist>
         <label>Recipe name
           <input id="recipeName" name="name" required maxlength="120" placeholder="e.g. Salmon with roasted vegetables">
         </label>
+        <label>Tags<input name="tags" list="recipeTagSuggestions" placeholder="High protein, Low carb, Quick"><small class="muted">Add several tags, separated by commas.</small></label>
         <div class="ingredient-section">
           <div class="ingredient-section-heading"><span>Ingredients</span><small>Ingredient on the left · quantity on the right</small></div>
           <div id="recipeIngredientRows" class="ingredient-rows"></div>
@@ -102,6 +104,7 @@
         <button class="button button-primary" type="submit">＋ Save recipe</button>
       </form>
       <div class="recipe-list-heading"><h3>Your recipes</h3><span id="recipeCount" class="muted small">0 recipes</span></div>
+      <div class="recipe-filter-row"><input id="recipeSearch" type="search" placeholder="Search recipes or tags…" aria-label="Search recipes"><select id="recipeTagFilter" aria-label="Filter by tag"><option value="all">All tags</option></select></div>
       <div id="recipesList" class="recipes-list"><p class="empty">Your cookbook is empty.</p></div>
     </section>
 
