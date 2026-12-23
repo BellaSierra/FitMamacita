@@ -22,11 +22,11 @@
 
   <main>
     <nav class="bottom-nav" aria-label="Main navigation">
-      <button class="nav-tab active" data-tab-target="today" aria-current="page"><span>⌂</span><small>Today</small></button>
-      <button class="nav-tab" data-tab-target="progress"><span>◷</span><small>Progress</small></button>
-      <button class="nav-tab" data-tab-target="recipes"><span>♧</span><small>Recipes</small></button>
+      <button class="nav-tab active" data-tab-target="today" aria-current="page"><span>☀️</span><small>Today</small></button>
+      <button class="nav-tab" data-tab-target="progress"><span>📈</span><small>Progress</small></button>
+      <button class="nav-tab" data-tab-target="recipes"><span>📖</span><small>Recipes</small></button>
       <button class="nav-tab" data-tab-target="saved"><span>♡</span><small>Saved</small></button>
-      <button class="nav-tab" data-tab-target="mealprep"><span>▦</span><small>Meal Prep</small></button>
+      <button class="nav-tab" data-tab-target="mealprep"><span>🗓️</span><small>Meal Prep</small></button>
     </nav>
     <section class="card tab-panel active" data-tab-panel="today">
       <div class="smart-entry">
@@ -117,14 +117,12 @@
         <div class="section-title"><h3>Weekly meal prep</h3><span class="pill">Plan ahead</span></div>
         <p class="muted small">Choose recipes from your cookbook and place them into your week. Planned meals stay separate from your food diary until you log them as eaten.</p>
         <form id="mealPrepForm" class="meal-prep-form">
-          <label>Recipe<select id="mealPrepRecipe" name="recipeId" required><option value="">Choose a recipe</option></select></label>
-          <div class="form-grid meal-prep-fields">
-            <label>Day<input name="date" type="date" required></label>
-            <label>Servings<input name="servings" type="number" min="0.5" step="0.5" value="1" required></label>
-            <label>Meal<select name="type"><option>Lunch</option><option>Dinner</option><option>Breakfast</option><option>Snack</option></select></label>
-          </div>
-          <button class="button button-primary" type="submit">＋ Add to weekly prep</button>
-        </form>
+<label>Saved recipe (optional)<select id="mealPrepRecipe" name="recipeId"><option value="">Choose a saved recipe</option></select></label>
+<div class="prep-or">or add a meal note</div>
+<label>Meal / comment<input id="mealPrepNote" name="note" maxlength="160" placeholder="e.g. Dinner out, sushi with friends"></label>
+<p class="muted small">Choose a cookbook recipe or write a note for a meal that isn't saved in the app.</p>
+<div class="form-grid meal-prep-fields"><label>Day<input name="date" type="date" required></label><label>Servings<input name="servings" type="number" min="0.5" step="0.5" value="1"></label><label>Meal<select name="type"><option>Lunch</option><option>Dinner</option><option>Breakfast</option><option>Snack</option></select></label></div>
+<button class="button button-primary" type="submit">＋ Add to weekly prep</button></form>
         <div class="meal-prep-week-heading"><strong>This week's plan</strong><span id="mealPrepCount" class="muted small">0 planned</span></div>
         <div id="mealPrepList" class="meal-prep-list"><p class="empty">Your planned meals will appear here.</p></div>
       </section>
@@ -147,6 +145,12 @@
       <div class="today-foot"><span id="todayMeals">0 meals logged</span><span id="todayRemaining">1,600 kcal remaining</span></div>
       <div class="today-timeline"><div class="timeline-heading"><h3>Today's meals</h3><span class="timeline-hint">By meal time</span></div><div id="todayTimeline" class="timeline-list"><p class="empty">Nothing logged yet.</p></div></div>
     </section>
+<section class="card tab-panel today-tracking" data-tab-panel="today">
+<div class="section-title"><h2>Weight & workout log</h2><span class="pill">Daily tracking</span></div>
+<form id="weightForm" class="inline-form"><label>Weight (kg)<input id="weightValue" type="number" min="0" max="500" step="0.1" placeholder="76.0" required></label><label>Date<input id="weightDate" type="date" required></label><button class="button button-secondary" type="submit">＋ Save weight</button></form>
+<form id="workoutForm" class="inline-form today-workout-form"><label>Workout<input id="workoutName" maxlength="100" placeholder="Strength + StairMaster" required></label><label>Date<input id="workoutDate" type="date" required></label><button class="button button-secondary" type="submit">＋ Log workout</button></form>
+<p id="latestWeight" class="muted small">No weight entries yet.</p><div id="todayWorkoutList" class="simple-list"></div>
+</section>
 
     <section class="activity-mini tab-panel" data-tab-panel="today">
       <div><span class="activity-icon">✦</span><strong>Activity this week</strong><p id="activitySummary">No workouts logged yet</p></div>
@@ -193,32 +197,14 @@
 
     <section class="card monthly-summary tab-panel" data-tab-panel="progress">
       <div class="section-title"><h2>Monthly overview</h2><span id="monthLabel" class="pill">This month</span></div>
-      <div class="monthly-stats">
-        <article><span>Calories</span><strong id="monthCalories">0 kcal</strong><small id="monthCaloriesAverage">0 kcal / logged day</small></article>
-        <article><span>Protein</span><strong id="monthProtein">0 g</strong><small id="monthProteinAverage">0 g / logged day</small></article>
-        <article><span>Weight change</span><strong id="monthWeightChange">—</strong><small id="monthWeightNote">No entries this month</small></article>
-        <article><span>Training</span><strong id="monthWorkoutCount">0</strong><small>workouts logged</small></article>
-      </div>
+      <div class="monthly-stats monthly-progress-stats"><article><span>Weight change</span><strong id="monthWeightChange">—</strong><small id="monthWeightNote">No entries this month</small></article><article><span>Training</span><strong id="monthWorkoutCount">0</strong><small>workouts logged</small></article></div>
     </section>
 
-    <section class="card tab-panel" data-tab-panel="progress">
-      <div class="section-title"><h2>Weight & workouts</h2></div>
-      <form id="weightForm" class="inline-form">
-        <label>Weight (kg)<input id="weightValue" type="number" min="0" max="500" step="0.1" placeholder="76.0" required></label>
-        <label>Date<input id="weightDate" type="date" required></label>
-        <button class="button button-secondary" type="submit">Save weight</button>
-      </form>
-      <p id="latestWeight" class="muted small">No weight entries yet.</p>
-      <div class="progress-chart-block"><div class="section-title"><h3>Weight trend</h3><span class="muted small">All recorded entries</span></div><div id="weightChart" class="progress-chart"><p class="empty">Add weight entries to see your graph.</p></div></div>
-      <div class="divider"></div>
-      <form id="workoutForm" class="inline-form">
-        <label>Workout<input id="workoutName" maxlength="100" placeholder="Strength + StairMaster" required></label>
-        <label>Date<input id="workoutDate" type="date" required></label>
-        <button class="button button-secondary" type="submit">Log workout</button>
-      </form>
-      <div class="progress-chart-block"><div class="section-title"><h3>Training activity</h3><span class="muted small">Last 8 weeks</span></div><div id="trainingChart" class="training-chart"><p class="empty">Log workouts to see your activity.</p></div></div>
-      <div id="workoutList" class="simple-list"></div>
-    </section>
+    <section class="card tab-panel analytics-panel" data-tab-panel="progress">
+<div class="section-title"><h2>Weight trend</h2><span class="pill">All weigh-ins</span></div>
+<div id="weightChart" class="progress-chart analytics-weight-chart"><p class="empty">Add weight entries to see your graph.</p></div>
+<div class="progress-chart-block analytics-training"><div class="section-title"><h3>Training activity</h3><span class="muted small">Last 8 weeks</span></div><div id="trainingChart" class="training-chart"><p class="empty">Log workouts to see your activity.</p></div></div>
+<div id="workoutList" class="simple-list"></div></section>
 
     <section class="card privacy-card tab-panel" data-tab-panel="progress">
       <div class="section-title"><h2>Your data</h2><span>🔐</span></div>
