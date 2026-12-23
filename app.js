@@ -69,17 +69,9 @@ async function render() {
 
   const monthStart=todayISO().slice(0,7)+"-01";
   const monthEnd=todayISO().slice(0,7)+"-"+String(new Date(Number(todayISO().slice(0,4)),Number(todayISO().slice(5,7)),0).getDate()).padStart(2,"0");
-  const monthMeals=meals.filter(m=>m.date>=monthStart&&m.date<=monthEnd);
-  const monthKcal=monthMeals.reduce((sum,m)=>sum+Number(m.calories||0),0);
-  const monthProtein=monthMeals.reduce((sum,m)=>sum+Number(m.protein||0),0);
-  const loggedDays=new Set(monthMeals.map(m=>m.date)).size;
   const monthWeights=weights.filter(w=>w.date>=monthStart&&w.date<=monthEnd).sort((x,y)=>x.date.localeCompare(y.date));
   const monthWorkouts=workouts.filter(w=>w.date>=monthStart&&w.date<=monthEnd);
   $("monthLabel").textContent=new Date(todayISO()+"T12:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"});
-  $("monthCalories").textContent=fmt(monthKcal)+" kcal";
-  $("monthProtein").textContent=fmt(monthProtein)+" g";
-  $("monthCaloriesAverage").textContent=loggedDays?fmt(monthKcal/loggedDays)+" kcal / logged day":"No meals logged";
-  $("monthProteinAverage").textContent=loggedDays?Math.round(monthProtein/loggedDays)+" g / logged day":"No meals logged";
   $("monthWeightChange").textContent=monthWeights.length>1?((monthWeights[monthWeights.length-1].kg-monthWeights[0].kg)>0?"+":"")+(monthWeights[monthWeights.length-1].kg-monthWeights[0].kg).toFixed(1)+" kg":"—";
   $("monthWeightNote").textContent=monthWeights.length>1?monthWeights[0].kg+" → "+monthWeights[monthWeights.length-1].kg+" kg this month":monthWeights.length===1?"1 weight entry this month":"No entries this month";
   $("monthWorkoutCount").textContent=monthWorkouts.length;
@@ -105,7 +97,8 @@ async function render() {
     const entries=todaySorted.filter(m=>m.type===group); if(!entries.length)return "";
     const groupKcal=entries.reduce((sum,m)=>sum+Number(m.calories||0),0);
     const groupProtein=entries.reduce((sum,m)=>sum+Number(m.protein||0),0);
-    return `<div class="timeline-group"><div class="timeline-group-head"><strong>${group==="Snack"?"Snacks":group}</strong><span>${fmt(groupKcal)} kcal · ${Math.round(groupProtein)} g protein</span></div>${entries.map(m=>`<div class="timeline-entry"><span>${escapeHTML(m.time||"")} · ${escapeHTML(m.food)}</span><b>${fmt(m.calories)} kcal</b></div>`).join("")}</div>`;
+    const groupIcon={Breakfast:"☀️",Lunch:"🍽️",Snack:"🍓",Dinner:"🌙"}[group];
+    return `<div class="timeline-group"><div class="timeline-group-head"><strong><span class="meal-group-icon">${groupIcon}</span> ${group==="Snack"?"Snacks":group}</strong><span>${fmt(groupKcal)} kcal · ${Math.round(groupProtein)} g protein</span></div>${entries.map(m=>`<div class="timeline-entry"><span>${escapeHTML(m.time||"")} · ${escapeHTML(m.food)}</span><b>${fmt(m.calories)} kcal</b></div>`).join("")}</div>`;
   }).join("") || `<p class="empty">Nothing logged yet. Your meals will appear here.</p>`;
   const selected = meals.filter(m=>m.date>=start && m.date<=end).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
   const kcal = selected.reduce((s,m)=>s+Number(m.calories||0),0);
@@ -134,7 +127,7 @@ async function render() {
   if(prepForm && !prepForm.elements.date.value)prepForm.elements.date.value=todayISO();
   const planned=mealPrep.filter(p=>p.date>=start&&p.date<=end).sort((a,b)=>(a.date+a.type).localeCompare(b.date+b.type));
   $("mealPrepCount").textContent=planned.length+" planned";
-  $("mealPrepList").innerHTML=planned.length?planned.map(p=>'<article class="meal-prep-item"><div><strong>'+escapeHTML(p.recipeName)+'</strong><div class="meal-meta">'+fmtDate(p.date,{weekday:"short",day:"numeric",month:"short"})+' · '+escapeHTML(p.type)+' · '+p.servings+' serving'+(Number(p.servings)===1?'':'s')+'</div><div class="meal-meta">'+fmt(Math.round(Number(p.calories||0)))+' kcal · '+Number(p.protein||0).toFixed(1)+' g protein</div></div><div class="meal-prep-actions"><button class="button button-secondary" type="button" data-log-prep="'+p.id+'">Log as eaten</button><button class="delete-btn" type="button" data-delete-prep="'+p.id+'">Remove</button></div></article>').join(""):'<p class="empty">No meals planned for this week yet.</p>';
+  $("mealPrepList").innerHTML=planned.length?planned.map(p=>'<article class="meal-prep-item"><div><strong>'+escapeHTML(p.recipeName||p.note||'Meal note')+'</strong><div class="meal-meta">'+fmtDate(p.date,{weekday:"short",day:"numeric",month:"short"})+' · '+escapeHTML(p.type)+(p.recipeName?' · '+p.servings+' serving'+(Number(p.servings)===1?'':'s'):'')+'</div>'+(p.recipeName?'<div class="meal-meta">'+fmt(Math.round(Number(p.calories||0)))+' kcal · '+Number(p.protein||0).toFixed(1)+' g protein</div>':'<div class="meal-meta">Personal meal note</div>')+'</div><div class="meal-prep-actions"><button class="button button-secondary" type="button" data-log-prep="'+p.id+'">Log as eaten</button><button class="delete-btn" type="button" data-delete-prep="'+p.id+'">Remove</button></div></article>').join(""):'<p class="empty">No meals planned for this week yet.</p>';
   const tagOptions = ["High protein","Low carb","Quick","Meal prep","Vegetarian","Pescatarian","Breakfast","Lunch","Dinner"];
   const activeTag = $("recipeTagFilter")?.value || "all";
   const query = ($("recipeSearch")?.value || "").trim().toLowerCase();
@@ -203,6 +196,8 @@ async function render() {
   $("activityCount").textContent = recentWorkouts.length;
   $("activitySummary").textContent = recentWorkouts.length ? `${recentWorkouts.length} ${recentWorkouts.length===1?"workout":"workouts"} logged · Samsung Health connection planned` : "Log a workout to track your weekly activity";
   $("workoutList").innerHTML = recentWorkouts.map(w=>`<div class="meal-item"><div><strong>${escapeHTML(w.name)}</strong><div class="meal-meta">${fmtDate(w.date,{weekday:"short",day:"numeric",month:"short"})}</div></div><button class="delete-btn" data-delete-workout="${w.id}">Delete</button></div>`).join("") || `<p class="empty">No workouts logged this week.</p>`;
+  const todayWorkouts=workouts.filter(w=>w.date===todayISO());
+  if($("todayWorkoutList"))$("todayWorkoutList").innerHTML=todayWorkouts.map(w=>`<div class="meal-item"><strong>${escapeHTML(w.name)}</strong><button class="delete-btn" data-delete-workout="${w.id}">Delete</button></div>`).join("")||"";
 }
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
@@ -341,20 +336,19 @@ $("mealList").addEventListener("click",async e=>{
   if(saveId){const meal=(await all("meals")).find(m=>m.id===Number(saveId));if(meal){const existing=await all("favorites");if(existing.some(f=>f.food===meal.food)){alert("This meal is already in your favourites.");return;}await add("favorites",{food:meal.food,calories:Number(meal.calories),protein:Number(meal.protein),estimated:!!meal.estimated});render();}}
 });
 $("mealPrepForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const form=e.currentTarget,data=new FormData(form),recipe=(await all("recipes")).find(r=>r.id===Number(data.get("recipeId")));
-  if(!recipe){alert("Please choose a recipe.");return;}
-  const servings=Number(data.get("servings")||1);
-  if(!Number.isFinite(servings)||servings<=0){alert("Please enter a valid number of servings.");return;}
-  await add("mealPrep",{recipeId:recipe.id,recipeName:recipe.name,date:String(data.get("date")),type:String(data.get("type")||"Lunch"),servings,calories:Number(recipe.calories||0)*servings,protein:Number(recipe.protein||0)*servings,estimated:!!recipe.nutritionEstimated,createdAt:new Date().toISOString()});
-  form.elements.recipeId.value="";form.elements.servings.value="1";await render();
+e.preventDefault();const form=e.currentTarget,data=new FormData(form),recipeId=String(data.get("recipeId")||"").trim(),note=String(data.get("note")||"").trim();
+const recipe=recipeId?(await all("recipes")).find(r=>r.id===Number(recipeId)):null;
+if(!recipe&&!note){alert("Choose a saved recipe or add a meal note.");return;}
+const servings=Number(data.get("servings")||1);if(!Number.isFinite(servings)||servings<=0){alert("Please enter a valid number of servings.");return;}
+await add("mealPrep",{recipeId:recipe?recipe.id:null,recipeName:recipe?recipe.name:"",note:recipe?"":note,date:String(data.get("date")),type:String(data.get("type")||"Lunch"),servings,calories:recipe?Number(recipe.calories||0)*servings:0,protein:recipe?Number(recipe.protein||0)*servings:0,estimated:!!(recipe&&recipe.nutritionEstimated),createdAt:new Date().toISOString()});
+form.elements.recipeId.value="";form.elements.note.value="";form.elements.servings.value="1";await render();
 });
 $("mealPrepList").addEventListener("click",async e=>{
   const logId=e.target.closest("[data-log-prep]")?.dataset.logPrep;
   const deleteId=e.target.closest("[data-delete-prep]")?.dataset.deletePrep;
   if(logId){
     const planned=(await all("mealPrep")).find(p=>p.id===Number(logId));if(!planned)return;
-    await add("meals",{food:planned.recipeName+(planned.servings===1?"":` · ${planned.servings} servings`),type:planned.type,date:todayISO(),time:nowTime(),calories:Math.round(planned.calories),protein:Number(planned.protein.toFixed(1)),estimated:!!planned.estimated,createdAt:new Date().toISOString()});
+    await add("meals",{food:(planned.recipeName||planned.note)+(planned.recipeName&&planned.servings!==1?` · ${planned.servings} servings`:""),type:planned.type,date:todayISO(),time:nowTime(),calories:Math.round(planned.calories||0),protein:Number((planned.protein||0).toFixed(1)),estimated:!!planned.estimated,createdAt:new Date().toISOString()});
     await remove("mealPrep",logId);await render();alert("Added to today's diary as eaten.");return;
   }
   if(deleteId&&confirm("Remove this planned meal?")){await remove("mealPrep",deleteId);await render();}
@@ -476,6 +470,7 @@ $("repeatYesterdayBtn").addEventListener("click",async()=>{const yesterday=addDa
 $("weightForm").addEventListener("submit",async e=>{e.preventDefault();await add("weights",{kg:Number($("weightValue").value),date:$("weightDate").value});$("weightValue").value="";render();});
 $("workoutForm").addEventListener("submit",async e=>{e.preventDefault();await add("workouts",{name:$("workoutName").value.trim(),date:$("workoutDate").value});$("workoutName").value="";render();});
 $("workoutList").addEventListener("click",async e=>{const id=e.target.dataset.deleteWorkout;if(id&&confirm("Delete this workout?")){await remove("workouts",id);render();}});
+$("todayWorkoutList").addEventListener("click",async e=>{const id=e.target.dataset.deleteWorkout;if(id&&confirm("Delete this workout?")){await remove("workouts",id);render();}});
 $("prevWeek").onclick=()=>{currentWeekOffset--;render();};
 $("nextWeek").onclick=()=>{currentWeekOffset++;render();};
 $("thisWeek").onclick=()=>{currentWeekOffset=0;render();};
