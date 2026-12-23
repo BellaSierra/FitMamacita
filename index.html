@@ -113,18 +113,36 @@
     </section>
 
     <section class="meal-prep-panel tab-panel mealprep-panel" data-tab-panel="mealprep">
-<section class="meal-prep-panel">
-        <div class="section-title"><h3>Weekly meal prep</h3><span class="pill">Plan ahead</span></div>
-        <p class="muted small">Choose recipes from your cookbook and place them into your week. Planned meals stay separate from your food diary until you log them as eaten.</p>
+      <section class="meal-prep-panel">
+        <div class="section-title"><h3>Your weekly plan</h3><span class="pill">Meals & movement</span></div>
+        <p class="muted small">See your meals and planned workouts together. Plans stay separate from your diary and workout history until you mark them as done.</p>
+        <div class="meal-prep-week-heading planner-week-nav">
+          <button class="week-nav-btn" id="mealPrepPrev" type="button" aria-label="Previous week">‹</button>
+          <strong id="mealPrepWeekLabel">This week</strong>
+          <button class="week-nav-btn" id="mealPrepNext" type="button" aria-label="Next week">›</button>
+          <button class="week-nav-today" id="mealPrepThisWeek" type="button">Today</button>
+        </div>
+        <div id="mealPrepCount" class="planner-count muted small">0 planned</div>
+        <div id="mealPrepList" class="meal-prep-calendar"><p class="empty">Your planned meals and workouts will appear here.</p></div>
+      </section>
+      <section class="planner-add-section">
+        <div class="section-title"><h3>＋ Add a meal</h3><span class="muted small">Cookbook or your own note</span></div>
         <form id="mealPrepForm" class="meal-prep-form">
-<label>Saved recipe (optional)<select id="mealPrepRecipe" name="recipeId"><option value="">Choose a saved recipe</option></select></label>
-<div class="prep-or">or add a meal note</div>
-<label>Meal / comment<input id="mealPrepNote" name="note" maxlength="160" placeholder="e.g. Dinner out, sushi with friends"></label>
-<p class="muted small">Choose a cookbook recipe or write a note for a meal that isn't saved in the app.</p>
-<div class="form-grid meal-prep-fields"><label>Day<input name="date" type="date" required></label><label>Servings<input name="servings" type="number" min="0.5" step="0.5" value="1"></label><label>Meal<select name="type"><option>Lunch</option><option>Dinner</option><option>Breakfast</option><option>Snack</option></select></label></div>
-<button class="button button-primary" type="submit">＋ Add to weekly prep</button></form>
-        <div class="meal-prep-week-heading"><strong>This week's plan</strong><span id="mealPrepCount" class="muted small">0 planned</span></div>
-        <div id="mealPrepList" class="meal-prep-list"><p class="empty">Your planned meals will appear here.</p></div>
+          <label>Saved recipe (optional)<select id="mealPrepRecipe" name="recipeId"><option value="">Choose a recipe</option></select></label>
+          <div class="prep-or">or add a meal note</div>
+          <label>Meal / comment<input id="mealPrepNote" name="note" maxlength="160" placeholder="e.g. Dinner out, sushi with friends"></label>
+          <div class="form-grid meal-prep-fields"><label>Day<input name="date" type="date" required></label><label>Servings<input name="servings" type="number" min="0.5" step="0.5" value="1"></label><label>Meal<select name="type"><option>Lunch</option><option>Dinner</option><option>Breakfast</option><option>Snack</option></select></label></div>
+          <button class="button button-primary" type="submit">＋ Add meal to plan</button>
+        </form>
+      </section>
+      <section class="planner-add-section">
+        <div class="section-title"><h3>＋ Plan a workout</h3><span class="muted small">Schedule your training</span></div>
+        <form id="plannedWorkoutForm" class="meal-prep-form planned-workout-form">
+          <label>Workout<input name="name" maxlength="100" placeholder="e.g. Upper body + StairMaster" required></label>
+          <div class="form-grid meal-prep-fields"><label>Day<input name="date" type="date" required></label><label>Time (optional)<input name="time" type="time"></label></div>
+          <label>Notes (optional)<input name="notes" maxlength="160" placeholder="e.g. 40 min, focus on back"></label>
+          <button class="button button-primary" type="submit">＋ Add workout to plan</button>
+        </form>
       </section>
     </section>
 
