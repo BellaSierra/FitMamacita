@@ -106,6 +106,21 @@
       <div class="recipe-list-heading"><h3>Your recipes</h3><span id="recipeCount" class="muted small">0 recipes</span></div>
       <div class="recipe-filter-row"><input id="recipeSearch" type="search" placeholder="Search recipes or tags…" aria-label="Search recipes"><select id="recipeTagFilter" aria-label="Filter by tag"><option value="all">All tags</option></select></div>
       <div id="recipesList" class="recipes-list"><p class="empty">Your cookbook is empty.</p></div>
+      <section class="meal-prep-panel">
+        <div class="section-title"><h3>Weekly meal prep</h3><span class="pill">Plan ahead</span></div>
+        <p class="muted small">Choose recipes from your cookbook and place them into your week. Planned meals stay separate from your food diary until you log them as eaten.</p>
+        <form id="mealPrepForm" class="meal-prep-form">
+          <label>Recipe<select id="mealPrepRecipe" name="recipeId" required><option value="">Choose a recipe</option></select></label>
+          <div class="form-grid meal-prep-fields">
+            <label>Day<input name="date" type="date" required></label>
+            <label>Servings<input name="servings" type="number" min="0.5" step="0.5" value="1" required></label>
+            <label>Meal<select name="type"><option>Lunch</option><option>Dinner</option><option>Breakfast</option><option>Snack</option></select></label>
+          </div>
+          <button class="button button-primary" type="submit">＋ Add to weekly prep</button>
+        </form>
+        <div class="meal-prep-week-heading"><strong>This week's plan</strong><span id="mealPrepCount" class="muted small">0 planned</span></div>
+        <div id="mealPrepList" class="meal-prep-list"><p class="empty">Your planned meals will appear here.</p></div>
+      </section>
     </section>
 
     <section class="today-card tab-panel" data-tab-panel="home" aria-labelledby="todayTitle">
