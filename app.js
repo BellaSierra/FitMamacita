@@ -120,6 +120,7 @@ async function render() {
     </div>
     <details class="recipe-details"><summary>${r.ingredients?"View recipe & edit":"Add ingredients and details"}</summary>
       <div class="recipe-view" data-recipe-view data-base-servings="${Number(r.servings)||1}" data-ingredients="${escapeHTML(r.ingredients||"")}">
+        ${r.imageData?`<img class="recipe-detail-photo" src="${escapeHTML(r.imageData)}" alt="${escapeHTML(r.name)}">`:""}
         <div class="recipe-serving-control"><span>Servings</span><div><button type="button" data-serving-step="-1" aria-label="Decrease servings">−</button><input type="number" min="0.5" step="0.5" data-serving-target value="${Number(r.servings)||1}" aria-label="Number of servings"><button type="button" data-serving-step="1" aria-label="Increase servings">＋</button></div></div>
         <h5>Ingredients</h5><ul class="scaled-ingredients">${scaledIngredientList(r.ingredients||"",Number(r.servings)||1,Number(r.servings)||1)}</ul>
         ${r.instructions?`<h5>Preparation</h5><p class="recipe-instructions">${escapeHTML(r.instructions)}</p>`:""}
@@ -292,7 +293,7 @@ $("mealList").addEventListener("click",async e=>{
   if(deleteId){if(confirm("Delete this meal entry?")){await remove("meals",deleteId);render();}}
   if(saveId){const meal=(await all("meals")).find(m=>m.id===Number(saveId));if(meal){const existing=await all("favorites");if(existing.some(f=>f.food===meal.food)){alert("This meal is already in your favourites.");return;}await add("favorites",{food:meal.food,calories:Number(meal.calories),protein:Number(meal.protein),estimated:!!meal.estimated});render();}}
 });
-$("recipeSearch").addEventListener("input",()=>render());
+$("recipeSearch").addEventListener("input",async e=>{const value=e.target.value,pos=e.target.selectionStart;await render();const field=$("recipeSearch");field.focus();field.setSelectionRange(pos,pos);});
 $("recipeTagFilter").addEventListener("change",()=>render());
 $("recipeForm").addEventListener("submit",async e=>{
   e.preventDefault();
