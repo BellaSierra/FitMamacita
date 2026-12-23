@@ -360,7 +360,7 @@ $("mealPrepList").addEventListener("click",async e=>{
   const workoutDoneId=e.target.closest("[data-log-planned-workout]")?.dataset.logPlannedWorkout;
   const logId=e.target.closest("[data-log-prep]")?.dataset.logPrep;
   const deleteId=e.target.closest("[data-delete-prep]")?.dataset.deletePrep;
-  if(workoutDoneId){const plannedWorkout=(await all("mealPrep")).find(p=>p.id===Number(workoutDoneId));if(!plannedWorkout)return;await add("workouts",{name:plannedWorkout.name,date:todayISO()});await remove("mealPrep",workoutDoneId);await render();alert("Workout added to your training history.");return;}
+  if(workoutDoneId){const plannedWorkout=(await all("mealPrep")).find(p=>p.id===Number(workoutDoneId));if(!plannedWorkout)return;await add("workouts",{name:plannedWorkout.name,date:plannedWorkout.date});await remove("mealPrep",workoutDoneId);await render();alert("Workout added to your training history.");return;}
   if(logId){
     const planned=(await all("mealPrep")).find(p=>p.id===Number(logId));if(!planned||planned.kind==="workout")return;
     await add("meals",{food:(planned.recipeName||planned.note)+(planned.recipeName&&planned.servings!==1?` · ${planned.servings} servings`:""),type:planned.type,date:todayISO(),time:nowTime(),calories:Math.round(planned.calories||0),protein:Number((planned.protein||0).toFixed(1)),estimated:!!planned.estimated,createdAt:new Date().toISOString()});
