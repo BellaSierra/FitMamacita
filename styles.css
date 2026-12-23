@@ -180,3 +180,5 @@ main{padding-bottom:16px}
 .recipe-edit-details{margin-top:12px;padding-top:9px;border-top:1px solid #f0dfe6}
 .recipe-edit-details>summary{font-size:.78rem;color:#8e536d;font-weight:800;cursor:pointer}
 @media(max-width:390px){.recipe-filter-row{grid-template-columns:1fr}.recipe-serving-control{font-size:.76rem}}
+
+.recipe-detail-photo{display:block;width:100%;max-height:230px;object-fit:cover;border-radius:12px;margin-bottom:12px;border:1px solid #f0dce5}
