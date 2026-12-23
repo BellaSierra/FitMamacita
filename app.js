@@ -66,6 +66,24 @@ async function render() {
   const [meals,weights,workouts,favorites,mealPrep] = await Promise.all([all("meals"),all("weights"),all("workouts"),all("favorites"),all("mealPrep")]);
   const dates = weekDates(), start = dates[0], end = dates[6];
   $("weekLabel").textContent = `${fmtDate(start,{day:"numeric",month:"short"})} – ${fmtDate(end,{day:"numeric",month:"short",year:"numeric"})}`;
+
+  const monthStart=todayISO().slice(0,7)+"-01";
+  const monthEnd=todayISO().slice(0,7)+"-"+String(new Date(Number(todayISO().slice(0,4)),Number(todayISO().slice(5,7)),0).getDate()).padStart(2,"0");
+  const monthMeals=meals.filter(m=>m.date>=monthStart&&m.date<=monthEnd);
+  const monthKcal=monthMeals.reduce((sum,m)=>sum+Number(m.calories||0),0);
+  const monthProtein=monthMeals.reduce((sum,m)=>sum+Number(m.protein||0),0);
+  const loggedDays=new Set(monthMeals.map(m=>m.date)).size;
+  const monthWeights=weights.filter(w=>w.date>=monthStart&&w.date<=monthEnd).sort((x,y)=>x.date.localeCompare(y.date));
+  const monthWorkouts=workouts.filter(w=>w.date>=monthStart&&w.date<=monthEnd);
+  $("monthLabel").textContent=new Date(todayISO()+"T12:00:00").toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  $("monthCalories").textContent=fmt(monthKcal)+" kcal";
+  $("monthProtein").textContent=fmt(monthProtein)+" g";
+  $("monthCaloriesAverage").textContent=loggedDays?fmt(monthKcal/loggedDays)+" kcal / logged day":"No meals logged";
+  $("monthProteinAverage").textContent=loggedDays?Math.round(monthProtein/loggedDays)+" g / logged day":"No meals logged";
+  $("monthWeightChange").textContent=monthWeights.length>1?((monthWeights[monthWeights.length-1].kg-monthWeights[0].kg)>0?"+":"")+(monthWeights[monthWeights.length-1].kg-monthWeights[0].kg).toFixed(1)+" kg":"—";
+  $("monthWeightNote").textContent=monthWeights.length>1?monthWeights[0].kg+" → "+monthWeights[monthWeights.length-1].kg+" kg this month":monthWeights.length===1?"1 weight entry this month":"No entries this month";
+  $("monthWorkoutCount").textContent=monthWorkouts.length;
+
   const today = todayISO();
   const todayMeals = meals.filter(m=>m.date===today);
   const todayKcal = todayMeals.reduce((sum,m)=>sum+Number(m.calories||0),0);
@@ -162,7 +180,25 @@ async function render() {
       </details>
     </details>
   </article>`).join("") : `<p class="empty">${recipes.length?"No recipes match these filters.":"Your cookbook is empty. Add your first recipe above."}</p>`;
-  $("latestWeight").textContent = weights.length ? `Latest entry: ${weights.sort((a,b)=>(b.date).localeCompare(a.date))[0].kg} kg` : "No weight entries yet.";
+  $("latestWeight").textContent = weights.length ? `Latest entry: ${[...weights].sort((a,b)=>(b.date).localeCompare(a.date))[0].kg} kg` : "No weight entries yet.";
+
+  const weightSeries=[...weights].sort((x,y)=>x.date.localeCompare(y.date));
+  if(weightSeries.length<2){
+    $("weightChart").innerHTML=weightSeries.length?'<p class="muted small">Add one more weigh-in to see your weight trend.</p>':'<p class="empty">Add weight entries to see your graph.</p>';
+  }else{
+    const vals=weightSeries.map(x=>Number(x.kg)),min=Math.min(...vals)-0.8,max=Math.max(...vals)+0.8,span=Math.max(0.1,max-min);
+    const points=weightSeries.map((x,i)=>({x:28+i*324/(weightSeries.length-1),y:118-(Number(x.kg)-min)/span*92,v:Number(x.kg),date:x.date}));
+    const line=points.map(p=>p.x.toFixed(1)+","+p.y.toFixed(1)).join(" ");
+    $("weightChart").innerHTML='<div class="chart-summary"><strong>'+points[points.length-1].v.toFixed(1)+' kg</strong><span>'+points.length+' weigh-ins</span></div><svg viewBox="0 0 380 150" role="img" aria-label="Weight progress line chart"><line x1="20" y1="120" x2="360" y2="120" class="chart-axis"/><polyline points="'+line+'" class="weight-line"/>'+points.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="4" class="weight-point"><title>'+p.date+': '+p.v.toFixed(1)+' kg</title></circle>').join("")+'<text x="20" y="143" class="chart-label">'+points[0].date.slice(5)+'</text><text x="360" y="143" text-anchor="end" class="chart-label">'+points[points.length-1].date.slice(5)+'</text></svg>';
+  }
+  const thisMonday=mondayOf(todayISO());
+  const workoutWeeks=Array.from({length:8},(_,i)=>{
+    const weekStartDate=addDays(thisMonday,(i-7)*7),weekEndDate=addDays(weekStartDate,6);
+    return {label:fmtDate(weekStartDate,{day:"numeric",month:"short"}),count:workouts.filter(w=>w.date>=weekStartDate&&w.date<=weekEndDate).length};
+  });
+  const maxWorkout=Math.max(1,...workoutWeeks.map(x=>x.count));
+  $("trainingChart").innerHTML='<div class="training-bars">'+workoutWeeks.map(x=>'<div class="training-bar-col"><strong>'+x.count+'</strong><div class="training-bar-track"><i style="height:'+Math.max(4,x.count/maxWorkout*100)+'%"></i></div><small>'+x.label+'</small></div>').join("")+'</div>';
+
   const recentWorkouts = workouts.filter(w=>w.date>=start&&w.date<=end).sort((a,b)=>b.date.localeCompare(a.date));
   $("activityCount").textContent = recentWorkouts.length;
   $("activitySummary").textContent = recentWorkouts.length ? `${recentWorkouts.length} ${recentWorkouts.length===1?"workout":"workouts"} logged · Samsung Health connection planned` : "Log a workout to track your weekly activity";
@@ -549,7 +585,7 @@ async function start(){
   $("mealTime").value=nowTime();
   $("weightDate").value=todayISO();$("workoutDate").value=todayISO();
   await render();
-  activateTab("home");
+  activateTab("today");
   if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(console.warn);
 }
 start().catch(err=>{console.error(err);alert("FitMamacita could not open its local database in this browser.");});
