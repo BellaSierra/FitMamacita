@@ -106,21 +106,34 @@ async function render() {
   $("mealList").innerHTML = selected.length ? selected.map(m=>`<div class="meal-item"><div><strong>${escapeHTML(m.food)}</strong><div class="meal-meta">${escapeHTML(m.type)} · ${fmtDate(m.date,{weekday:"short",day:"numeric",month:"short"})} · ${escapeHTML(m.time)}${m.estimated?" · estimate":""}</div><button class="delete-btn" data-save-favorite="${m.id}">♡ Save favourite</button> <button class="delete-btn" data-delete-meal="${m.id}">Delete</button></div><div class="meal-nutrition"><b>${fmt(m.calories)} kcal</b>${Number(m.protein).toFixed(1).replace(/\.0$/ ,"")} g protein</div></div>`).join("") : `<p class="empty">No meals logged for this week yet.</p>`;
   $("favoritesList").innerHTML = favorites.length ? favorites.map(f=>`<div class="favorite-item"><div><strong>${escapeHTML(f.food)}</strong><div class="meal-meta">${fmt(f.calories)} kcal · ${Number(f.protein).toFixed(1)} g protein</div></div><div class="favorite-actions"><button class="button button-secondary favorite-add" data-add-favorite="${f.id}">＋ Add</button><button class="delete-btn" data-delete-favorite="${f.id}" aria-label="Delete favourite">✕</button></div></div>`).join("") : `<p class="empty">Save a meal from your diary to see it here.</p>`;
   const recipes = (await all("recipes")).sort((a,b)=>a.name.localeCompare(b.name));
-  $("recipeCount").textContent = `${recipes.length} ${recipes.length===1?"recipe":"recipes"}`;
-  $("recipesList").innerHTML = recipes.length ? recipes.map(r=>`<article class="recipe-item">
+  const tagOptions = ["High protein","Low carb","Quick","Meal prep","Vegetarian","Pescatarian","Breakfast","Lunch","Dinner"];
+  const activeTag = $("recipeTagFilter")?.value || "all";
+  const query = ($("recipeSearch")?.value || "").trim().toLowerCase();
+  const filteredRecipes = recipes.filter(r=>(activeTag==="all"||(r.tags||[]).includes(activeTag)) && (!query || (r.name+" "+(r.tags||[]).join(" ")).toLowerCase().includes(query)));
+  if($("recipeTagFilter")) $("recipeTagFilter").innerHTML = `<option value="all">All tags</option>${[...new Set([...tagOptions,...recipes.flatMap(r=>r.tags||[])])].map(t=>`<option value="${escapeHTML(t)}" ${t===activeTag?"selected":""}>${escapeHTML(t)}</option>`).join("")}`;
+  $("recipeCount").textContent = `${filteredRecipes.length} of ${recipes.length} ${recipes.length===1?"recipe":"recipes"}`;
+  $("recipesList").innerHTML = filteredRecipes.length ? filteredRecipes.map(r=>`<article class="recipe-item">
     <div class="recipe-card-main">
       <div class="recipe-thumb">${r.imageData?'<img src="'+escapeHTML(r.imageData)+'" alt="'+escapeHTML(r.name)+'">':'<span>✦</span>'}</div>
-      <div class="recipe-card-copy"><h4>${escapeHTML(r.name)}</h4><p class="meal-meta">${r.calories!==""&&r.calories!=null?fmt(r.calories)+" kcal": "Nutrition not added"}${r.protein!==""&&r.protein!=null?" · "+Number(r.protein).toFixed(1).replace(/\.0$/,"")+" g protein":""} per serving${r.nutritionEstimated?" · estimate":""}</p><button class="button button-secondary recipe-add-button" type="button" data-add-recipe="${r.id}">＋ Add to today</button></div>
+      <div class="recipe-card-copy"><h4>${escapeHTML(r.name)}</h4><div class="recipe-tags">${(r.tags||[]).map(t=>`<span class="recipe-tag">${escapeHTML(t)}</span>`).join("")}</div><p class="meal-meta">${r.calories!==""&&r.calories!=null?fmt(r.calories)+" kcal": "Nutrition not added"}${r.protein!==""&&r.protein!=null?" · "+Number(r.protein).toFixed(1).replace(/\.0$/,"")+" g protein":""} per serving${r.nutritionEstimated?" · estimate":""}</p><button class="button button-secondary recipe-add-button" type="button" data-add-recipe="${r.id}">＋ Add to today</button></div>
       <button class="delete-btn" data-delete-recipe="${r.id}" aria-label="Delete recipe">✕</button>
     </div>
-    <details class="recipe-details"><summary>${r.ingredients?"View / edit recipe":"Add ingredients and details"}</summary>
+    <details class="recipe-details"><summary>${r.ingredients?"View recipe & edit":"Add ingredients and details"}</summary>
+      <div class="recipe-view" data-recipe-view data-base-servings="${Number(r.servings)||1}" data-ingredients="${escapeHTML(r.ingredients||"")}">
+        <div class="recipe-serving-control"><span>Servings</span><div><button type="button" data-serving-step="-1" aria-label="Decrease servings">−</button><input type="number" min="0.5" step="0.5" data-serving-target value="${Number(r.servings)||1}" aria-label="Number of servings"><button type="button" data-serving-step="1" aria-label="Increase servings">＋</button></div></div>
+        <h5>Ingredients</h5><ul class="scaled-ingredients">${scaledIngredientList(r.ingredients||"",Number(r.servings)||1,Number(r.servings)||1)}</ul>
+        ${r.instructions?`<h5>Preparation</h5><p class="recipe-instructions">${escapeHTML(r.instructions)}</p>`:""}
+      </div>
+      <details class="recipe-edit-details"><summary>Edit recipe details</summary>
       <form class="recipe-edit-form" data-recipe-id="${r.id}">
         <label>Recipe name<input name="name" required maxlength="120" value="${escapeHTML(r.name)}"></label>
+        <label>Tags<input name="tags" list="recipeTagSuggestions" value="${escapeHTML((r.tags||[]).join(", "))}" placeholder="High protein, Low carb, Quick"><small class="muted">Separate tags with commas. You can add your own.</small></label>
         <div class="recipe-photo-editor">
           ${r.imageData?'<img class="recipe-edit-thumb" src="'+escapeHTML(r.imageData)+'" alt="Current recipe photo">':'<span class="muted small">No photo added yet</span>'}
           <label>Upload your own photo<input name="recipePhoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
           ${r.imageData?'<label class="photo-remove-label"><input name="removePhoto" type="checkbox" value="yes"> Remove current photo</label>':''}
         </div>
+        <label>Tags<input name="tags" list="recipeTagSuggestions" placeholder="High protein, Low carb, Quick"><small class="muted">Separate tags with commas. You can add your own.</small></label>
         <div class="ingredient-section">
           <div class="ingredient-section-heading"><span>Ingredients</span><small>Ingredient · quantity</small></div>
           ${ingredientEditorMarkup(r.ingredients||"")}
@@ -134,8 +147,9 @@ async function render() {
         </div>
         <button class="button button-secondary" type="submit">Save changes</button>
       </form>
+      </details>
     </details>
-  </article>`).join("") : `<p class="empty">Your cookbook is empty. Add your first recipe above.</p>`;
+  </article>`).join("") : `<p class="empty">${recipes.length?"No recipes match these filters.":"Your cookbook is empty. Add your first recipe above."}</p>`;
   $("latestWeight").textContent = weights.length ? `Latest entry: ${weights.sort((a,b)=>(b.date).localeCompare(a.date))[0].kg} kg` : "No weight entries yet.";
   const recentWorkouts = workouts.filter(w=>w.date>=start&&w.date<=end).sort((a,b)=>b.date.localeCompare(a.date));
   $("activityCount").textContent = recentWorkouts.length;
@@ -144,6 +158,16 @@ async function render() {
 }
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
+function recipeTagsMarkup(value){return String(value||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,12);}
+function scaledIngredientList(raw,base,target){
+ const factor=(Number(target)||1)/(Number(base)||1);
+ const lines=String(raw||"").split(/\r?\n/).filter(x=>x.trim());
+ if(!lines.length)return "<li class=\"muted\">No ingredients added yet.</li>";
+ return lines.map(line=>{const item=parseIngredientLine(line);let amount=item.amount||"";
+  if(amount && Math.abs(factor-1)>0.0001){amount=amount.replace(/\d+(?:[.,]\d+)?/g,m=>{const n=Number(m.replace(",","."))*factor;return Number(n.toFixed(2)).toString().replace(".",",");});}
+  return `<li>${escapeHTML(item.name||line)}${amount?` <span>${escapeHTML(amount)}</span>`:""}</li>`;
+ }).join("");
+}
 function parseIngredientLine(line){
  const text=String(line||"").trim();if(!text)return {name:"",amount:""};
  const split=text.match(/^(.+?)\s+[—–-]\s+(.+)$/);
@@ -268,21 +292,25 @@ $("mealList").addEventListener("click",async e=>{
   if(deleteId){if(confirm("Delete this meal entry?")){await remove("meals",deleteId);render();}}
   if(saveId){const meal=(await all("meals")).find(m=>m.id===Number(saveId));if(meal){const existing=await all("favorites");if(existing.some(f=>f.food===meal.food)){alert("This meal is already in your favourites.");return;}await add("favorites",{food:meal.food,calories:Number(meal.calories),protein:Number(meal.protein),estimated:!!meal.estimated});render();}}
 });
+$("recipeSearch").addEventListener("input",()=>render());
+$("recipeTagFilter").addEventListener("change",()=>render());
 $("recipeForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const form=e.currentTarget;syncIngredientField(form);const data=new FormData(form);
   let imageData="";const photo=form.elements.recipePhoto?.files?.[0];if(photo)imageData=await compressRecipeImage(photo);
-  await add("recipes",{name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),imageData,createdAt:new Date().toISOString()});
+  await add("recipes",{name:String(data.get("name")).trim(),tags:recipeTagsMarkup(data.get("tags")),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),imageData,createdAt:new Date().toISOString()});
   form.reset();form.elements.servings.value=1;await render();
 });
 $("recipesList").addEventListener("submit",async e=>{
   const form=e.target.closest(".recipe-edit-form");if(!form)return;e.preventDefault();
   syncIngredientField(form);const data=new FormData(form),id=Number(form.dataset.recipeId),old=(await all("recipes")).find(r=>r.id===id);if(!old)return;
   let imageData=old.imageData||"";if(data.get("removePhoto")==="yes")imageData="";const photo=form.elements.recipePhoto?.files?.[0];if(photo)imageData=await compressRecipeImage(photo);
-  await put("recipes",{...old,name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),imageData});
+  await put("recipes",{...old,name:String(data.get("name")).trim(),tags:recipeTagsMarkup(data.get("tags")),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),imageData});
   await render();
 });
+$("recipesList").addEventListener("input",e=>{if(e.target.matches("[data-serving-target]")){const view=e.target.closest("[data-recipe-view]");view.querySelector(".scaled-ingredients").innerHTML=scaledIngredientList(view.dataset.ingredients||"",view.dataset.baseServings,e.target.value);}});
 $("recipesList").addEventListener("click",async e=>{
+  const step=e.target.closest("[data-serving-step]");if(step){const view=step.closest("[data-recipe-view]"),input=view.querySelector("[data-serving-target]"),next=Math.max(.5,Number(input.value||1)+Number(step.dataset.servingStep));input.value=next;view.querySelector(".scaled-ingredients").innerHTML=scaledIngredientList(view.dataset.ingredients||"",view.dataset.baseServings,next);return;}
   const addId=e.target.closest("[data-add-recipe]")?.dataset.addRecipe;
   if(addId){
     const recipe=(await all("recipes")).find(r=>r.id===Number(addId));
@@ -320,6 +348,7 @@ function recipePreviewMarkup(recipe,notes){
   <div class="preview-heading"><strong>Review your recipe</strong><span class="pill">AI draft</span></div>
   <p class="muted small">Check quantities and steps against the original. Nothing is saved until you press Save.</p>
   <label>Recipe name<input name="name" required maxlength="120" value="${escapeHTML(recipe.name||recipe.title||"Imported recipe")}"></label>
+  <label>Tags<input name="tags" list="recipeTagSuggestions" placeholder="High protein, Low carb, Quick"><small class="muted">Separate tags with commas. You can add your own.</small></label>
   <div class="ingredient-section">
    <div class="ingredient-section-heading"><span>Ingredients</span><small>Check every quantity</small></div>
    ${ingredientEditorMarkup(ingredients)}
@@ -337,7 +366,7 @@ function recipePreviewMarkup(recipe,notes){
  $("recipePreviewForm").dataset.nutritionEstimated=String(estimated);
  $("recipePreviewForm").addEventListener("submit",async e=>{
   e.preventDefault();const form=e.currentTarget;syncIngredientField(form);const data=new FormData(form);
-  await add("recipes",{name:String(data.get("name")).trim(),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),nutritionEstimated:form.dataset.nutritionEstimated==="true",createdAt:new Date().toISOString()});
+  await add("recipes",{name:String(data.get("name")).trim(),tags:recipeTagsMarkup(data.get("tags")),ingredients:String(data.get("ingredients")||"").trim(),instructions:String(data.get("instructions")||"").trim(),servings:Number(data.get("servings")||1),calories:data.get("calories")===""?"":Number(data.get("calories")),protein:data.get("protein")===""?"":Number(data.get("protein")),nutritionEstimated:form.dataset.nutritionEstimated==="true",createdAt:new Date().toISOString()});
   $("recipeImportPreview").innerHTML="";$("recipeImportStatus").textContent="Recipe saved to your cookbook.";$("recipeImportStatus").className="small import-success";await render();
  });
  $("cancelRecipePreview").addEventListener("click",()=>{$("recipeImportPreview").innerHTML="";$("recipeImportStatus").textContent="Preview cleared. Nothing was saved.";});
