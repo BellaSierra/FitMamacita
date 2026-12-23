@@ -61,6 +61,7 @@ const fmtDate = (iso,opts={weekday:"short",day:"numeric",month:"short"}) => new 
 const weekStart = () => addDays(mondayOf(todayISO()),currentWeekOffset*7);
 const weekDates = () => Array.from({length:7},(_,i)=>addDays(weekStart(),i));
 const fmt = (n) => Math.round(n).toLocaleString();
+const pSortType = (type) => ({Breakfast:"1",Lunch:"2",Snack:"3",Dinner:"4"}[type]||"5");
 
 async function render() {
   const [meals,weights,workouts,favorites,mealPrep] = await Promise.all([all("meals"),all("weights"),all("workouts"),all("favorites"),all("mealPrep")]);
@@ -125,9 +126,20 @@ async function render() {
   }
   const prepForm=$("mealPrepForm");
   if(prepForm && !prepForm.elements.date.value)prepForm.elements.date.value=todayISO();
-  const planned=mealPrep.filter(p=>p.date>=start&&p.date<=end).sort((a,b)=>(a.date+a.type).localeCompare(b.date+b.type));
-  $("mealPrepCount").textContent=planned.length+" planned";
-  $("mealPrepList").innerHTML=planned.length?planned.map(p=>'<article class="meal-prep-item"><div><strong>'+escapeHTML(p.recipeName||p.note||'Meal note')+'</strong><div class="meal-meta">'+fmtDate(p.date,{weekday:"short",day:"numeric",month:"short"})+' · '+escapeHTML(p.type)+(p.recipeName?' · '+p.servings+' serving'+(Number(p.servings)===1?'':'s'):'')+'</div>'+(p.recipeName?'<div class="meal-meta">'+fmt(Math.round(Number(p.calories||0)))+' kcal · '+Number(p.protein||0).toFixed(1)+' g protein</div>':'<div class="meal-meta">Personal meal note</div>')+'</div><div class="meal-prep-actions"><button class="button button-secondary" type="button" data-log-prep="'+p.id+'">Log as eaten</button><button class="delete-btn" type="button" data-delete-prep="'+p.id+'">Remove</button></div></article>').join(""):'<p class="empty">No meals planned for this week yet.</p>';
+  const plannedWorkoutForm=$("plannedWorkoutForm");
+  if(plannedWorkoutForm && !plannedWorkoutForm.elements.date.value)plannedWorkoutForm.elements.date.value=todayISO();
+  const planned=mealPrep.filter(p=>p.date>=start&&p.date<=end).sort((a,b)=>(a.date+(a.kind==="workout"?"0":pSortType(a.type))).localeCompare(b.date+(b.kind==="workout"?"0":pSortType(b.type))));
+  const plannedCount=planned.length;
+  $("mealPrepCount").textContent=plannedCount+" planned";
+  $("mealPrepWeekLabel").textContent=fmtDate(start,{day:"numeric",month:"short"})+" – "+fmtDate(end,{day:"numeric",month:"short",year:"numeric"});
+  $("mealPrepList").innerHTML=dates.map(date=>{
+    const dayItems=planned.filter(p=>p.date===date);
+    const isToday=date===todayISO();
+    return '<article class="planner-day'+(isToday?' is-today':'')+'"><div class="planner-day-head"><span>'+fmtDate(date,{weekday:"short"})+'</span><strong>'+fmtDate(date,{day:"numeric",month:"short"})+'</strong>'+(isToday?'<small>Today</small>':'')+'</div><div class="planner-day-items">'+(dayItems.length?dayItems.map(p=>{
+      if(p.kind==="workout")return '<div class="planner-entry planner-workout"><div class="planner-entry-icon">🏋️</div><div class="planner-entry-copy"><strong>'+escapeHTML(p.name)+'</strong><small>Workout'+(p.time?' · '+escapeHTML(p.time):'')+(p.notes?' · '+escapeHTML(p.notes):'')+'</small></div><div class="planner-entry-actions"><button type="button" class="planner-done" data-log-planned-workout="'+p.id+'">Done</button><button type="button" class="delete-btn" data-delete-prep="'+p.id+'" aria-label="Remove workout">✕</button></div></div>';
+      return '<div class="planner-entry planner-meal"><div class="planner-entry-icon">'+({Breakfast:"☀️",Lunch:"🥗",Snack:"🍓",Dinner:"🌙"}[p.type]||"🍽️")+'</div><div class="planner-entry-copy"><strong>'+escapeHTML(p.recipeName||p.note||"Meal note")+'</strong><small>'+escapeHTML(p.type)+(p.recipeName?' · '+p.servings+' serving'+(Number(p.servings)===1?'':'s'):' · Personal note')+'</small></div><div class="planner-entry-actions"><button type="button" class="planner-done" data-log-prep="'+p.id+'">Eaten</button><button type="button" class="delete-btn" data-delete-prep="'+p.id+'" aria-label="Remove meal">✕</button></div></div>';
+    }).join(""):'<span class="planner-empty">Nothing planned</span>')+'</div></article>';
+  }).join("");
   const tagOptions = ["High protein","Low carb","Quick","Meal prep","Vegetarian","Pescatarian","Breakfast","Lunch","Dinner"];
   const activeTag = $("recipeTagFilter")?.value || "all";
   const query = ($("recipeSearch")?.value || "").trim().toLowerCase();
@@ -335,19 +347,22 @@ $("mealList").addEventListener("click",async e=>{
   if(deleteId){if(confirm("Delete this meal entry?")){await remove("meals",deleteId);render();}}
   if(saveId){const meal=(await all("meals")).find(m=>m.id===Number(saveId));if(meal){const existing=await all("favorites");if(existing.some(f=>f.food===meal.food)){alert("This meal is already in your favourites.");return;}await add("favorites",{food:meal.food,calories:Number(meal.calories),protein:Number(meal.protein),estimated:!!meal.estimated});render();}}
 });
+$("plannedWorkoutForm").addEventListener("submit",async e=>{e.preventDefault();const data=new FormData(e.currentTarget);const name=String(data.get("name")||"").trim();if(!name)return;await add("mealPrep",{kind:"workout",name,date:String(data.get("date")||todayISO()),time:String(data.get("time")||""),notes:String(data.get("notes")||""),createdAt:new Date().toISOString()});e.currentTarget.reset();e.currentTarget.elements.date.value=todayISO();await render();});
 $("mealPrepForm").addEventListener("submit",async e=>{
 e.preventDefault();const form=e.currentTarget,data=new FormData(form),recipeId=String(data.get("recipeId")||"").trim(),note=String(data.get("note")||"").trim();
 const recipe=recipeId?(await all("recipes")).find(r=>r.id===Number(recipeId)):null;
 if(!recipe&&!note){alert("Choose a saved recipe or add a meal note.");return;}
 const servings=Number(data.get("servings")||1);if(!Number.isFinite(servings)||servings<=0){alert("Please enter a valid number of servings.");return;}
-await add("mealPrep",{recipeId:recipe?recipe.id:null,recipeName:recipe?recipe.name:"",note:recipe?"":note,date:String(data.get("date")),type:String(data.get("type")||"Lunch"),servings,calories:recipe?Number(recipe.calories||0)*servings:0,protein:recipe?Number(recipe.protein||0)*servings:0,estimated:!!(recipe&&recipe.nutritionEstimated),createdAt:new Date().toISOString()});
+await add("mealPrep",{kind:"meal",recipeId:recipe?recipe.id:null,recipeName:recipe?recipe.name:"",note:recipe?"":note,date:String(data.get("date")),type:String(data.get("type")||"Lunch"),servings,calories:recipe?Number(recipe.calories||0)*servings:0,protein:recipe?Number(recipe.protein||0)*servings:0,estimated:!!(recipe&&recipe.nutritionEstimated),createdAt:new Date().toISOString()});
 form.elements.recipeId.value="";form.elements.note.value="";form.elements.servings.value="1";await render();
 });
 $("mealPrepList").addEventListener("click",async e=>{
+  const workoutDoneId=e.target.closest("[data-log-planned-workout]")?.dataset.logPlannedWorkout;
   const logId=e.target.closest("[data-log-prep]")?.dataset.logPrep;
   const deleteId=e.target.closest("[data-delete-prep]")?.dataset.deletePrep;
+  if(workoutDoneId){const plannedWorkout=(await all("mealPrep")).find(p=>p.id===Number(workoutDoneId));if(!plannedWorkout)return;await add("workouts",{name:plannedWorkout.name,date:todayISO()});await remove("mealPrep",workoutDoneId);await render();alert("Workout added to your training history.");return;}
   if(logId){
-    const planned=(await all("mealPrep")).find(p=>p.id===Number(logId));if(!planned)return;
+    const planned=(await all("mealPrep")).find(p=>p.id===Number(logId));if(!planned||planned.kind==="workout")return;
     await add("meals",{food:(planned.recipeName||planned.note)+(planned.recipeName&&planned.servings!==1?` · ${planned.servings} servings`:""),type:planned.type,date:todayISO(),time:nowTime(),calories:Math.round(planned.calories||0),protein:Number((planned.protein||0).toFixed(1)),estimated:!!planned.estimated,createdAt:new Date().toISOString()});
     await remove("mealPrep",logId);await render();alert("Added to today's diary as eaten.");return;
   }
@@ -471,6 +486,9 @@ $("weightForm").addEventListener("submit",async e=>{e.preventDefault();await add
 $("workoutForm").addEventListener("submit",async e=>{e.preventDefault();await add("workouts",{name:$("workoutName").value.trim(),date:$("workoutDate").value});$("workoutName").value="";render();});
 $("workoutList").addEventListener("click",async e=>{const id=e.target.dataset.deleteWorkout;if(id&&confirm("Delete this workout?")){await remove("workouts",id);render();}});
 $("todayWorkoutList").addEventListener("click",async e=>{const id=e.target.dataset.deleteWorkout;if(id&&confirm("Delete this workout?")){await remove("workouts",id);render();}});
+$("mealPrepPrev").onclick=()=>{currentWeekOffset--;render();};
+$("mealPrepNext").onclick=()=>{currentWeekOffset++;render();};
+$("mealPrepThisWeek").onclick=()=>{currentWeekOffset=0;render();};
 $("prevWeek").onclick=()=>{currentWeekOffset--;render();};
 $("nextWeek").onclick=()=>{currentWeekOffset++;render();};
 $("thisWeek").onclick=()=>{currentWeekOffset=0;render();};
