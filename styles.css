@@ -200,3 +200,47 @@ main{padding-bottom:16px}
 .meal-prep-actions .button{padding:7px 9px;font-size:.7rem;white-space:nowrap}
 .meal-prep-actions .delete-btn{font-size:.72rem}
 @media(max-width:430px){.meal-prep-fields{grid-template-columns:1fr 1fr}.meal-prep-fields label:last-child{grid-column:1/-1}.meal-prep-item{align-items:flex-start;flex-direction:column}.meal-prep-actions{width:100%;justify-content:flex-start}}
+
+
+/* Cleaner Today / Recipes / Progress layout */
+.recipe-add-accordion,.diary-accordion{border:1px solid #eedce4;border-radius:15px;background:#fffafd;overflow:hidden}
+.recipe-add-accordion>summary,.diary-accordion>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;color:var(--wine);font-size:.86rem;font-weight:800;cursor:pointer}
+.recipe-add-accordion>summary::-webkit-details-marker,.diary-accordion>summary::-webkit-details-marker{display:none}
+.recipe-add-accordion>summary:after,.diary-accordion>summary:after{content:"＋";font-size:1rem;color:#a15a77}
+.recipe-add-accordion[open]>summary:after,.diary-accordion[open]>summary:after{content:"−"}
+.recipe-add-accordion[open]{padding:0 10px 12px}
+.recipe-add-accordion[open]>summary{margin:0 -10px 12px;background:#fff4f8;border-bottom:1px solid #f0dce5}
+.recipe-add-accordion .recipe-import{margin-bottom:10px}
+.recipe-add-accordion .recipe-form{padding:0;border:0;background:transparent}
+.diary-accordion{margin-top:12px}
+.diary-accordion[open]{padding:0 12px 12px}
+.diary-accordion[open]>summary{margin:0 -12px 10px;background:#fff4f8;border-bottom:1px solid #f0dce5}
+.diary-accordion .meal-list{display:grid;gap:8px}
+.monthly-summary{margin-top:12px}
+.monthly-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.monthly-stats article{display:grid;gap:4px;padding:12px;background:#fff8fb;border:1px solid #f0dce5;border-radius:13px;min-width:0}
+.monthly-stats article span{font-size:.72rem;color:#8e6e7d}
+.monthly-stats article strong{font-size:1.08rem;color:var(--wine);font-variant-numeric:tabular-nums}
+.monthly-stats article small{font-size:.66rem;color:#9b8490}
+.progress-chart-block{margin:16px 0;display:grid;gap:8px}
+.progress-chart-block .section-title{margin-bottom:0}
+.progress-chart-block h3{margin:0;color:var(--wine);font-size:.95rem}
+.progress-chart{padding:12px;background:#fff9fb;border:1px solid #f0dce5;border-radius:14px}
+.progress-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-axis{stroke:#ead8e1;stroke-width:1.5}
+.weight-line{fill:none;stroke:#a34f70;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.weight-point{fill:#a34f70;stroke:#fff;stroke-width:2}
+.chart-label{font-size:10px;fill:#9b8490}
+.chart-summary{display:flex;justify-content:space-between;align-items:baseline;color:#8e6e7d;font-size:.72rem;margin-bottom:5px}
+.chart-summary strong{font-size:1.2rem;color:var(--wine)}
+.training-chart{padding:12px;background:#fff9fb;border:1px solid #f0dce5;border-radius:14px}
+.training-bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px;align-items:end;height:132px}
+.training-bar-col{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+.training-bar-col strong{font-size:.68rem;color:var(--wine)}
+.training-bar-track{height:88px;width:100%;max-width:24px;background:#f4e7ed;border-radius:7px;display:flex;align-items:flex-end;overflow:hidden}
+.training-bar-track i{display:block;width:100%;background:linear-gradient(180deg,#c77d99,#9a4c6b);border-radius:7px 7px 0 0}
+.training-bar-col small{font-size:.57rem;color:#927b87;white-space:nowrap}
+.mealprep-panel.tab-panel{display:grid;gap:11px}
+.mealprep-panel.tab-panel>.meal-prep-panel{padding:0;border:0;background:transparent}
+.today-entry-panel{margin-bottom:12px}
+@media(max-width:390px){.monthly-stats article{padding:10px}.monthly-stats article strong{font-size:1rem}.training-bars{gap:4px}.training-bar-col small{font-size:.52rem}}
