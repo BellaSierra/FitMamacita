@@ -22,13 +22,13 @@
 
   <main>
     <nav class="bottom-nav" aria-label="Main navigation">
-      <button class="nav-tab active" data-tab-target="home" aria-current="page"><span>⌂</span><small>Home</small></button>
-      <button class="nav-tab" data-tab-target="diary"><span>▤</span><small>Diary</small></button>
-      <button class="nav-tab" data-tab-target="saved"><span>♡</span><small>Saved</small></button>
-      <button class="nav-tab" data-tab-target="recipes"><span>♧</span><small>Recipes</small></button>
+      <button class="nav-tab active" data-tab-target="today" aria-current="page"><span>⌂</span><small>Today</small></button>
       <button class="nav-tab" data-tab-target="progress"><span>◷</span><small>Progress</small></button>
+      <button class="nav-tab" data-tab-target="recipes"><span>♧</span><small>Recipes</small></button>
+      <button class="nav-tab" data-tab-target="saved"><span>♡</span><small>Saved</small></button>
+      <button class="nav-tab" data-tab-target="mealprep"><span>▦</span><small>Meal Prep</small></button>
     </nav>
-    <section class="card tab-panel active" data-tab-panel="home">
+    <section class="card tab-panel active" data-tab-panel="today">
       <div class="smart-entry">
         <div class="smart-entry-heading"><label for="quickMealText">Describe your meal</label><span class="ai-tag">✦ AI</span></div>
         <div class="smart-entry-input"><textarea id="quickMealText" rows="1" placeholder="What did you eat? e.g. salmon, potatoes and carrots"></textarea><button id="estimateMealBtn" class="button button-secondary" type="button">Estimate</button></div>
@@ -63,6 +63,8 @@
     <section class="card tab-panel recipes-panel" data-tab-panel="recipes">
       <div class="section-title"><h2>My cookbook</h2><span class="pill">Personal recipes</span></div>
       <p class="muted small">Your recipes are saved on this device. Add ingredients and nutrition whenever you're ready.</p>
+      <details class="recipe-add-accordion">
+        <summary>＋ Add or import a recipe</summary>
       <section class="recipe-import">
         <div class="recipe-import-head"><div><strong>Import a recipe</strong><p class="muted small">Use a photo, website link or copied recipe.</p></div><button id="toggleRecipeImport" class="button button-secondary" type="button" aria-expanded="false">＋ Import</button></div>
         <div id="recipeImportPanel" hidden>
@@ -103,10 +105,15 @@
         </div>
         <button class="button button-primary" type="submit">＋ Save recipe</button>
       </form>
+      </details>
       <div class="recipe-list-heading"><h3>Your recipes</h3><span id="recipeCount" class="muted small">0 recipes</span></div>
       <div class="recipe-filter-row"><input id="recipeSearch" type="search" placeholder="Search recipes or tags…" aria-label="Search recipes"><select id="recipeTagFilter" aria-label="Filter by tag"><option value="all">All tags</option></select></div>
       <div id="recipesList" class="recipes-list"><p class="empty">Your cookbook is empty.</p></div>
-      <section class="meal-prep-panel">
+
+    </section>
+
+    <section class="meal-prep-panel tab-panel mealprep-panel" data-tab-panel="mealprep">
+<section class="meal-prep-panel">
         <div class="section-title"><h3>Weekly meal prep</h3><span class="pill">Plan ahead</span></div>
         <p class="muted small">Choose recipes from your cookbook and place them into your week. Planned meals stay separate from your food diary until you log them as eaten.</p>
         <form id="mealPrepForm" class="meal-prep-form">
@@ -123,7 +130,7 @@
       </section>
     </section>
 
-    <section class="today-card tab-panel" data-tab-panel="home" aria-labelledby="todayTitle">
+    <section class="today-card tab-panel" data-tab-panel="today" aria-labelledby="todayTitle">
       <div class="today-heading"><div class="today-date-row"><p id="todayDate" class="today-date"></p><span class="today-live">TODAY</span></div><div class="today-actions"><button id="repeatYesterdayBtn" class="today-action">↻ Repeat yesterday</button></div></div>
       <div class="today-bars">
         <div class="today-bar-item">
@@ -141,15 +148,15 @@
       <div class="today-timeline"><div class="timeline-heading"><h3>Today's meals</h3><span class="timeline-hint">By meal time</span></div><div id="todayTimeline" class="timeline-list"><p class="empty">Nothing logged yet.</p></div></div>
     </section>
 
-    <section class="activity-mini tab-panel" data-tab-panel="home">
+    <section class="activity-mini tab-panel" data-tab-panel="today">
       <div><span class="activity-icon">✦</span><strong>Activity this week</strong><p id="activitySummary">No workouts logged yet</p></div>
       <span class="activity-count" id="activityCount">0</span>
     </section>
 
-    <section class="card tab-panel" data-tab-panel="diary">
-      <div class="section-title"><h2>Food diary</h2><span id="entryCount" class="pill">0 entries</span></div>
+    <details class="diary-accordion">
+      <summary><span>Food diary</span><span id="entryCount" class="pill">0 entries</span></summary>
       <div id="mealList" class="meal-list"><p class="empty">No meals logged for this week yet.</p></div>
-    </section>
+    </details>
 
     <section class="week-panel tab-panel" data-tab-panel="progress">
     <section class="hero card">
@@ -184,6 +191,16 @@
     </section>
     </section>
 
+    <section class="card monthly-summary">
+      <div class="section-title"><h2>Monthly overview</h2><span id="monthLabel" class="pill">This month</span></div>
+      <div class="monthly-stats">
+        <article><span>Calories</span><strong id="monthCalories">0 kcal</strong><small id="monthCaloriesAverage">0 kcal / logged day</small></article>
+        <article><span>Protein</span><strong id="monthProtein">0 g</strong><small id="monthProteinAverage">0 g / logged day</small></article>
+        <article><span>Weight change</span><strong id="monthWeightChange">—</strong><small id="monthWeightNote">No entries this month</small></article>
+        <article><span>Training</span><strong id="monthWorkoutCount">0</strong><small>workouts logged</small></article>
+      </div>
+    </section>
+
     <section class="card tab-panel" data-tab-panel="progress">
       <div class="section-title"><h2>Weight & workouts</h2></div>
       <form id="weightForm" class="inline-form">
@@ -192,12 +209,14 @@
         <button class="button button-secondary" type="submit">Save weight</button>
       </form>
       <p id="latestWeight" class="muted small">No weight entries yet.</p>
+      <div class="progress-chart-block"><div class="section-title"><h3>Weight trend</h3><span class="muted small">All recorded entries</span></div><div id="weightChart" class="progress-chart"><p class="empty">Add weight entries to see your graph.</p></div></div>
       <div class="divider"></div>
       <form id="workoutForm" class="inline-form">
         <label>Workout<input id="workoutName" maxlength="100" placeholder="Strength + StairMaster" required></label>
         <label>Date<input id="workoutDate" type="date" required></label>
         <button class="button button-secondary" type="submit">Log workout</button>
       </form>
+      <div class="progress-chart-block"><div class="section-title"><h3>Training activity</h3><span class="muted small">Last 8 weeks</span></div><div id="trainingChart" class="training-chart"><p class="empty">Log workouts to see your activity.</p></div></div>
       <div id="workoutList" class="simple-list"></div>
     </section>
 
