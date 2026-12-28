@@ -347,10 +347,29 @@ $("mealForm").addEventListener("submit",async e=>{
   await render();
 });
 $("mealList").addEventListener("click",async e=>{
+  const editId=e.target.closest("[data-edit-meal]")?.dataset.editMeal;
   const deleteId=e.target.dataset.deleteMeal, saveId=e.target.dataset.saveFavorite;
+  if(editId){
+    const meal=(await all("meals")).find(m=>m.id===Number(editId));if(!meal)return;
+    const form=$("mealEditForm");
+    form.elements.id.value=meal.id;form.elements.food.value=meal.food||"";
+    form.elements.date.value=meal.date||todayISO();form.elements.time.value=meal.time||"12:00";
+    form.elements.type.value=meal.type||"Lunch";form.elements.calories.value=meal.calories??0;
+    form.elements.protein.value=meal.protein??0;$("mealEditDialog").showModal();return;
+  }
   if(deleteId){if(confirm("Delete this meal entry?")){await remove("meals",deleteId);render();}}
   if(saveId){const meal=(await all("meals")).find(m=>m.id===Number(saveId));if(meal){const existing=await all("favorites");if(existing.some(f=>f.food===meal.food)){alert("This meal is already in your favourites.");return;}await add("favorites",{food:meal.food,calories:Number(meal.calories),protein:Number(meal.protein),estimated:!!meal.estimated});render();}}
 });
+$("mealEditForm").addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget,data=new FormData(form);
+  const id=Number(data.get("id")),old=(await all("meals")).find(m=>m.id===id);if(!old)return;
+  const food=String(data.get("food")||"").trim();if(!food){alert("Please enter a meal description.");return;}
+  const calories=Number(data.get("calories")),protein=Number(data.get("protein"));
+  if(!Number.isFinite(calories)||calories<0||!Number.isFinite(protein)||protein<0){alert("Please enter valid nutrition values.");return;}
+  await put("meals",{...old,food,date:String(data.get("date")||todayISO()),time:String(data.get("time")||"12:00"),type:String(data.get("type")||"Lunch"),calories,protein,estimated:true});
+  $("mealEditDialog").close();await render();
+});
+$("mealEditCancel").addEventListener("click",()=>$("mealEditDialog").close());
 $("plannedWorkoutForm").addEventListener("submit",async e=>{e.preventDefault();const data=new FormData(e.currentTarget);const name=String(data.get("name")||"").trim();if(!name)return;await add("mealPrep",{kind:"workout",name,date:String(data.get("date")||todayISO()),time:String(data.get("time")||""),notes:String(data.get("notes")||""),createdAt:new Date().toISOString()});e.currentTarget.reset();e.currentTarget.elements.date.value=todayISO();await render();});
 $("mealPrepForm").addEventListener("submit",async e=>{
 e.preventDefault();const form=e.currentTarget,data=new FormData(form),recipeId=String(data.get("recipeId")||"").trim(),note=String(data.get("note")||"").trim();
