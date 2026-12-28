@@ -336,7 +336,35 @@ async function showMealEstimate() {
     button.textContent="✦ Estimate with AI";
   }
 }
+
 $("estimateMealBtn").addEventListener("click",showMealEstimate);
+
+async function showMealPhotoEstimate(){
+ const button=$("estimateMealPhotoBtn"),status=$("mealPhotoStatus"),file=$("mealPhotoFile").files?.[0];
+ if(!file){status.textContent="Choose or take a meal photo first.";status.className="small warning";return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Please use a JPG, PNG or WebP photo.";status.className="small warning";return;}
+ if(file.size>10*1024*1024){status.textContent="Please choose a photo smaller than 10 MB.";status.className="small warning";return;}
+ button.disabled=true;button.textContent="Analysing photo…";status.textContent="AI is identifying the foods and estimating portions. Please wait.";status.className="muted small";
+ try{
+  const imageData=await compressRecipeImage(file);
+  const response=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"meal_photo",imageData})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Photo recognition failed.");
+  if(!Array.isArray(data.ingredients)||!data.ingredients.length)throw new Error("No foods could be identified. Try another photo or describe the meal.");
+  const found=data.ingredients.map(x=>({name:String(x.name||"Ingredient"),amount:Number(x.amount_g)||0,kcal:Number(x.calories)||0,protein:Number(x.protein_g)||0}));
+  if(found.some(x=>!x.name||x.amount<=0||x.kcal<0||x.protein<0))throw new Error("The AI returned incomplete food estimates. Please try again.");
+  const kcal=found.reduce((sum,x)=>sum+x.kcal,0),protein=found.reduce((sum,x)=>sum+x.protein,0);
+  $("foodName").value=found.map(x=>Math.round(x.amount)+" g "+x.name).join(", ");
+  $("mealCalories").value=Math.round(kcal);$("mealProtein").value=protein.toFixed(1);
+  $("estimateResults").innerHTML='<div class="estimate-summary"><strong>Photo estimate: '+Math.round(kcal)+' kcal · '+protein.toFixed(1)+' g protein</strong></div><ul>'+found.map(x=>'<li>'+escapeHTML(x.name)+' ('+Math.round(x.amount)+' g): '+Math.round(x.kcal)+' kcal · '+x.protein.toFixed(1)+' g protein</li>').join("")+'</ul><p class="muted small">'+escapeHTML(data.notes||"Food and portion sizes are AI estimates. Please review and correct them before saving.")+'</p><p class="muted small">Nothing has been saved yet. Check ingredients, portion sizes, oils and sauces, then press Add meal.</p>';
+  status.textContent="Photo analysed. Review the suggested foods and portions below.";status.className="small import-success";
+ }catch(error){
+  status.textContent=error.message||"Could not analyse this photo. You can describe the meal instead.";status.className="small warning";
+ }finally{
+  button.disabled=false;button.textContent="✦ Recognise photo";
+ }
+}
+$("estimateMealPhotoBtn").addEventListener("click",showMealPhotoEstimate);
 
 $("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();
