@@ -308,3 +308,30 @@ main{padding-bottom:16px}
 .recipe-photo-sources{margin-top:8px}
 #recipeImageStatus{margin:7px 0 0}
 @media(max-width:360px){.recipe-import-sources{gap:5px}.recipe-source-card{padding:9px 3px}}
+
+
+/* Simplified meal entry: one method at a time, manual details on demand */
+.meal-entry-card{display:grid;gap:13px}
+.meal-entry-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.meal-entry-title h2{margin:2px 0 4px;color:var(--wine);font-size:1.15rem}
+.meal-entry-title .eyebrow{margin:0;font-size:.58rem;letter-spacing:.12em}
+.meal-entry-title .muted{margin:0}
+.meal-entry-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px;background:#f8edf2;border-radius:13px}
+.meal-entry-mode{min-height:42px;border:1px solid transparent;border-radius:10px;background:transparent;color:#8d6275;font:inherit;font-size:.8rem;font-weight:800;cursor:pointer}
+.meal-entry-mode.active{background:#fff;border-color:#ead4df;color:var(--wine);box-shadow:0 2px 8px #5d26300d}
+.meal-entry-panel{display:grid;gap:9px}
+.meal-entry-panel[hidden]{display:none}
+.meal-entry-panel>p{margin:0}
+.meal-entry-card .smart-entry-input{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.meal-entry-card .smart-entry-input textarea{min-width:0;min-height:48px;padding:12px;border:1px solid #ead4df;border-radius:12px;background:#fff;font:inherit;font-size:.86rem;color:#513443;resize:vertical}
+.meal-entry-card .smart-entry-input .button{align-self:stretch;padding:0 15px}
+.visually-hidden-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.manual-meal-details{margin-top:11px;border:1px solid #eedce4;border-radius:14px;background:#fffafd;overflow:hidden}
+.manual-meal-details>summary{list-style:none;padding:12px 14px;color:#8c526c;font-size:.8rem;font-weight:800;cursor:pointer}
+.manual-meal-details>summary::-webkit-details-marker{display:none}
+.manual-meal-details>summary:after{content:"＋";float:right;color:#a15a77}
+.manual-meal-details[open]>summary:after{content:"−"}
+.manual-meal-details[open]{padding:0 12px 12px}
+.manual-meal-details[open]>summary{margin:0 -12px 10px;background:#fff4f8;border-bottom:1px solid #f0dce5}
+.manual-meal-details form{padding:0;border:0;background:transparent}
+@media(max-width:390px){.meal-entry-card .smart-entry-input{grid-template-columns:1fr}.meal-entry-card .smart-entry-input .button{min-height:42px}}
