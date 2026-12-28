@@ -516,7 +516,9 @@ $("toggleRecipeImport").addEventListener("click",()=>{
  const panel=$("recipeImportPanel"),open=panel.hidden;panel.hidden=!open;
  $("toggleRecipeImport").textContent=open?"Close import":"＋ Import";$("toggleRecipeImport").setAttribute("aria-expanded",String(open));
 });
-$("recipeSourceType").addEventListener("change",setRecipeImportSource);
+$("recipeSourceType").addEventListener("change",()=>{setRecipeImportSource();document.querySelectorAll("[data-recipe-source]").forEach(button=>{const active=button.dataset.recipeSource===$("recipeSourceType").value;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));});});
+document.querySelectorAll("[data-recipe-source]").forEach(button=>button.addEventListener("click",()=>{$("recipeSourceType").value=button.dataset.recipeSource;$("recipeSourceType").dispatchEvent(new Event("change"));}));
+["recipeCameraFile","recipeGalleryFile"].forEach(id=>$(id).addEventListener("change",()=>{const chosen=$(id),other=$(id==="recipeCameraFile"?"recipeGalleryFile":"recipeCameraFile");if(chosen.files?.length){other.value="";$("recipeImageStatus").textContent="Selected: "+chosen.files[0].name;}}));
 function recipePreviewMarkup(recipe,notes){
  const ingredients=Array.isArray(recipe.ingredients)?recipe.ingredients.map(x=>typeof x==="string"?x:[x.amount||x.quantity||"",x.name||x.ingredient||""].filter(Boolean).join(" ")).join("\n"):String(recipe.ingredients||"");
  const instructions=Array.isArray(recipe.instructions)?recipe.instructions.join("\n"):String(recipe.instructions||"");
@@ -571,7 +573,7 @@ $("importRecipeBtn").addEventListener("click",async()=>{
  try{
   if(type==="text"){payload.text=$("recipeText").value.trim();if(!payload.text)throw Error("Paste the recipe text first.");if(payload.text.length>16000)throw Error("Keep the recipe text under 16,000 characters.");}
   else if(type==="url"){payload.url=$("recipeUrl").value.trim();if(!/^https:\/\//i.test(payload.url))throw Error("Please enter a public HTTPS recipe link.");}
-  else{const file=$("recipeImageFile").files[0];if(!file)throw Error("Choose a recipe photo first.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Please use JPG, PNG or WebP.");if(file.size>5*1024*1024)throw Error("The image must be smaller than 5 MB.");payload.imageData=await readRecipeImage(file);}
+  else{const file=$("recipeGalleryFile").files[0]||$("recipeCameraFile").files[0];if(!file)throw Error("Choose a recipe photo first.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Please use JPG, PNG or WebP.");if(file.size>5*1024*1024)throw Error("The image must be smaller than 5 MB.");payload.imageData=await readRecipeImage(file);}
   button.disabled=true;button.textContent="Extracting…";status.textContent="Reading the recipe with AI…";$("recipeImportPreview").innerHTML="";
   const response=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const data=await response.json();
   if(!response.ok)throw Error(data.error||"Recipe import failed.");
