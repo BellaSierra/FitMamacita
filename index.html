@@ -29,22 +29,31 @@
       <button class="nav-tab" data-tab-target="mealprep"><span>🗓️</span><small>Meal Prep</small></button>
     </nav>
     <section class="card tab-panel active" data-tab-panel="today">
-      <div class="smart-entry">
-        <div class="smart-entry-heading"><label for="quickMealText">Describe your meal</label><span class="ai-tag">✦ AI</span></div>
-        <div class="smart-entry-input"><textarea id="quickMealText" rows="1" placeholder="What did you eat? e.g. salmon, potatoes and carrots"></textarea><button id="estimateMealBtn" class="button button-secondary" type="button">Estimate</button></div>
-        <div class="meal-photo-entry">
-          <label>Or add a meal photo</label>
+      <div class="smart-entry meal-entry-card">
+        <div class="meal-entry-title"><div><p class="eyebrow">QUICK & EASY</p><h2>Add a meal</h2><p class="muted small">Let AI estimate your food, then review before saving.</p></div><span class="ai-tag">✦ AI</span></div>
+        <div class="meal-entry-modes" role="group" aria-label="Choose how to add your meal">
+          <button class="meal-entry-mode active" type="button" data-meal-mode="describe" aria-pressed="true">✍️ <span>Describe</span></button>
+          <button class="meal-entry-mode" type="button" data-meal-mode="photo" aria-pressed="false">📷 <span>Photo</span></button>
+        </div>
+        <div id="mealDescribePanel" class="meal-entry-panel">
+          <label class="visually-hidden-label" for="quickMealText">Describe your meal</label>
+          <div class="smart-entry-input"><textarea id="quickMealText" rows="2" placeholder="e.g. Salmon, 200 g potatoes and carrots"></textarea><button id="estimateMealBtn" class="button button-primary" type="button">Estimate</button></div>
+        </div>
+        <div id="mealPhotoPanel" class="meal-entry-panel" hidden>
+          <p class="muted small">Take a new photo or choose one from your gallery.</p>
           <div class="meal-photo-sources">
-            <label class="photo-source-button" for="mealPhotoCameraFile"><span class="photo-source-icon" aria-hidden="true">📷</span><span><strong>Take photo</strong><small>Open camera</small></span></label>
+            <label class="photo-source-button" for="mealPhotoCameraFile"><span class="photo-source-icon" aria-hidden="true">📷</span><span><strong>Take photo</strong><small>Use camera</small></span></label>
             <input id="mealPhotoCameraFile" class="visually-hidden-file" type="file" accept="image/*" capture="environment">
-            <label class="photo-source-button" for="mealPhotoGalleryFile"><span class="photo-source-icon" aria-hidden="true">🖼️</span><span><strong>Choose from gallery</strong><small>Select an existing photo</small></span></label>
+            <label class="photo-source-button" for="mealPhotoGalleryFile"><span class="photo-source-icon" aria-hidden="true">🖼️</span><span><strong>Choose photo</strong><small>From gallery</small></span></label>
             <input id="mealPhotoGalleryFile" class="visually-hidden-file" type="file" accept="image/*">
           </div>
-          <button id="estimateMealPhotoBtn" class="button button-secondary" type="button">✦ Recognise photo</button>
-          <p id="mealPhotoStatus" class="muted small" aria-live="polite">AI will suggest foods and portions for you to review.</p>
+          <button id="estimateMealPhotoBtn" class="button button-primary" type="button">✦ Analyse photo</button>
+          <p id="mealPhotoStatus" class="muted small" aria-live="polite">Your photo stays on this device while AI estimates the meal.</p>
         </div>
         <div id="estimateResults" class="estimate-results" aria-live="polite"></div>
       </div>
+      <details id="manualMealDetails" class="manual-meal-details">
+        <summary>Enter or edit meal details manually</summary>
       <form id="mealForm">
         <label>What did you eat?
           <input id="foodName" required maxlength="120" placeholder="e.g. Salmon, potatoes and carrots">
@@ -60,8 +69,9 @@
             <input id="mealProtein" type="number" min="0" step="0.1" required placeholder="35">
           </label>
         </div>
-        <button class="button button-primary" type="submit">＋ Add meal</button>
+        <button class="button button-primary" type="submit">＋ Save meal</button>
       </form>
+      </details>
     </section>
 
     <section class="card favorites-card tab-panel" data-tab-panel="saved">
