@@ -273,3 +273,11 @@ main{padding-bottom:16px}
 @media(max-width:390px){.planner-entry-actions{gap:3px}.planner-edit,.planner-copy,.planner-done{padding:5px 6px;font-size:.58rem}.planner-edit-form{padding:14px}}
 
 .planner-done:disabled{background:#e8f1e9;color:#47714f;opacity:1;cursor:default}.planner-entry:has(.planner-done:disabled){opacity:.82}.planner-count{line-height:1.5}
+
+
+/* Meal photo recognition */
+.meal-photo-entry{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid var(--border-color,#eadde2);border-radius:14px;background:rgba(255,255,255,.45)}
+.meal-photo-entry label{font-weight:600}
+.meal-photo-entry input[type=file]{width:100%;min-width:0;font-size:.9rem}
+.meal-photo-entry .button{justify-self:start}
+.meal-photo-entry p{margin:0}

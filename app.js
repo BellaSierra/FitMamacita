@@ -115,7 +115,7 @@ async function render() {
     return `<div class="day-row"><span class="day-name">${fmtDate(date,{weekday:"short"})}</span><div><div class="day-track"><i style="width:${Math.min(100,c/1600*100)}%"></i></div><span class="muted">${fmt(c)} kcal · ${Math.round(p)} g protein</span></div><span class="day-values">${day.length} ${day.length===1?"meal":"meals"}</span></div>`;
   }).join("");
   $("entryCount").textContent = `${selected.length} ${selected.length===1?"entry":"entries"}`;
-  $("mealList").innerHTML = selected.length ? selected.map(m=>`<div class="meal-item"><div><strong>${escapeHTML(m.food)}</strong><div class="meal-meta">${escapeHTML(m.type)} · ${fmtDate(m.date,{weekday:"short",day:"numeric",month:"short"})} · ${escapeHTML(m.time)}${m.estimated?" · estimate":""}</div><button class="delete-btn" data-save-favorite="${m.id}">♡ Save favourite</button> <button class="delete-btn" data-delete-meal="${m.id}">Delete</button></div><div class="meal-nutrition"><b>${fmt(m.calories)} kcal</b>${Number(m.protein).toFixed(1).replace(/\.0$/ ,"")} g protein</div></div>`).join("") : `<p class="empty">No meals logged for this week yet.</p>`;
+  $("mealList").innerHTML = selected.length ? selected.map(m=>`<div class="meal-item"><div><strong>${escapeHTML(m.food)}</strong><div class="meal-meta">${escapeHTML(m.type)} · ${fmtDate(m.date,{weekday:"short",day:"numeric",month:"short"})} · ${escapeHTML(m.time)}${m.estimated?" · estimate":""}</div><button class="delete-btn" data-edit-meal="${m.id}">Edit</button> <button class="delete-btn" data-save-favorite="${m.id}">♡ Save favourite</button> <button class="delete-btn" data-delete-meal="${m.id}">Delete</button></div><div class="meal-nutrition"><b>${fmt(m.calories)} kcal</b>${Number(m.protein).toFixed(1).replace(/\.0$/ ,"")} g protein</div></div>`).join("") : `<p class="empty">No meals logged for this week yet.</p>`;
   $("favoritesList").innerHTML = favorites.length ? favorites.map(f=>`<div class="favorite-item"><div><strong>${escapeHTML(f.food)}</strong><div class="meal-meta">${fmt(f.calories)} kcal · ${Number(f.protein).toFixed(1)} g protein</div></div><div class="favorite-actions"><button class="button button-secondary favorite-add" data-add-favorite="${f.id}">＋ Add</button><button class="delete-btn" data-delete-favorite="${f.id}" aria-label="Delete favourite">✕</button></div></div>`).join("") : `<p class="empty">Save a meal from your diary to see it here.</p>`;
   const recipes = (await all("recipes")).sort((a,b)=>a.name.localeCompare(b.name));
   window._plannerRecipes=recipes;
@@ -320,14 +320,13 @@ async function showMealEstimate() {
     $("foodName").value=found.map(x=>`${Math.round(x.amount)} g ${x.name}`).join(", ");
     $("mealCalories").value=Math.round(kcal);
     $("mealProtein").value=protein.toFixed(1);
-    $("estimated").checked=true;
     $("estimateResults").innerHTML=`<div class="estimate-summary"><strong>AI estimate: ${Math.round(kcal)} kcal · ${protein.toFixed(1)} g protein</strong></div><ul>${found.map(x=>`<li>${escapeHTML(x.name)} (${Math.round(x.amount)} g): ${Math.round(x.kcal)} kcal · ${x.protein.toFixed(1)} g protein</li>`).join("")}</ul><p class="muted small">${escapeHTML(data.notes||"All values are estimates. Please review portions and nutrition before saving.")}</p><p class="muted small">AI estimates can be inaccurate. Check cooking oil, sauces, brands and preparation. Nothing is saved until you press Add meal.</p>`;
   } catch(error) {
     const {found,unknown}=parseMealText(raw);
     if(found.length){
       const kcal=found.reduce((s,x)=>s+x.kcal,0), protein=found.reduce((s,x)=>s+x.protein,0);
       $("foodName").value=found.map(x=>`${Math.round(x.amount)} g ${x.name}`).join(", ");
-      $("mealCalories").value=Math.round(kcal); $("mealProtein").value=protein.toFixed(1); $("estimated").checked=true;
+      $("mealCalories").value=Math.round(kcal); $("mealProtein").value=protein.toFixed(1);
       $("estimateResults").innerHTML=`<p class="warning">AI unavailable: ${escapeHTML(error.message)}. Showing the basic offline estimate instead.</p><div class="estimate-summary"><strong>${Math.round(kcal)} kcal · ${protein.toFixed(1)} g protein</strong></div><ul>${found.map(x=>`<li>${escapeHTML(x.name)} (${Math.round(x.amount)} g): ${Math.round(x.kcal)} kcal · ${x.protein.toFixed(1)} g protein</li>`).join("")}</ul>${unknown.length?`<p class="warning">Not recognised: ${unknown.map(escapeHTML).join(", ")}</p>`:""}`;
     } else {
       $("estimateResults").innerHTML=`<p class="warning">AI connection failed: ${escapeHTML(error.message)}. Please check your connection or enter nutrition values manually.</p>`;
@@ -337,21 +336,68 @@ async function showMealEstimate() {
     button.textContent="✦ Estimate with AI";
   }
 }
+
 $("estimateMealBtn").addEventListener("click",showMealEstimate);
+
+async function showMealPhotoEstimate(){
+ const button=$("estimateMealPhotoBtn"),status=$("mealPhotoStatus"),file=$("mealPhotoFile").files?.[0];
+ if(!file){status.textContent="Choose or take a meal photo first.";status.className="small warning";return;}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Please use a JPG, PNG or WebP photo.";status.className="small warning";return;}
+ if(file.size>10*1024*1024){status.textContent="Please choose a photo smaller than 10 MB.";status.className="small warning";return;}
+ button.disabled=true;button.textContent="Analysing photo…";status.textContent="AI is identifying the foods and estimating portions. Please wait.";status.className="muted small";
+ try{
+  const imageData=await compressRecipeImage(file);
+  const response=await fetch(AI_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:"meal_photo",imageData})});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Photo recognition failed.");
+  if(!Array.isArray(data.ingredients)||!data.ingredients.length)throw new Error("No foods could be identified. Try another photo or describe the meal.");
+  const found=data.ingredients.map(x=>({name:String(x.name||"Ingredient"),amount:Number(x.amount_g)||0,kcal:Number(x.calories)||0,protein:Number(x.protein_g)||0}));
+  if(found.some(x=>!x.name||x.amount<=0||x.kcal<0||x.protein<0))throw new Error("The AI returned incomplete food estimates. Please try again.");
+  const kcal=found.reduce((sum,x)=>sum+x.kcal,0),protein=found.reduce((sum,x)=>sum+x.protein,0);
+  $("foodName").value=found.map(x=>Math.round(x.amount)+" g "+x.name).join(", ");
+  $("mealCalories").value=Math.round(kcal);$("mealProtein").value=protein.toFixed(1);
+  $("estimateResults").innerHTML='<div class="estimate-summary"><strong>Photo estimate: '+Math.round(kcal)+' kcal · '+protein.toFixed(1)+' g protein</strong></div><ul>'+found.map(x=>'<li>'+escapeHTML(x.name)+' ('+Math.round(x.amount)+' g): '+Math.round(x.kcal)+' kcal · '+x.protein.toFixed(1)+' g protein</li>').join("")+'</ul><p class="muted small">'+escapeHTML(data.notes||"Food and portion sizes are AI estimates. Please review and correct them before saving.")+'</p><p class="muted small">Nothing has been saved yet. Check ingredients, portion sizes, oils and sauces, then press Add meal.</p>';
+  status.textContent="Photo analysed. Review the suggested foods and portions below.";status.className="small import-success";
+ }catch(error){
+  status.textContent=error.message||"Could not analyse this photo. You can describe the meal instead.";status.className="small warning";
+ }finally{
+  button.disabled=false;button.textContent="✦ Recognise photo";
+ }
+}
+$("estimateMealPhotoBtn").addEventListener("click",showMealPhotoEstimate);
 
 $("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const time = $("mealTime").value || nowTime();
   const type = time < "12:00" ? "Breakfast" : time < "14:00" ? "Lunch" : time < "19:00" ? "Snack" : "Dinner";
-  await add("meals",{food:$("foodName").value.trim(),type,date:todayISO(),time,calories:Number($("mealCalories").value),protein:Number($("mealProtein").value),estimated:$("estimated").checked,createdAt:new Date().toISOString()});
-  $("foodName").value="";$("mealCalories").value="";$("mealProtein").value="";$("estimated").checked=false;
+  await add("meals",{food:$("foodName").value.trim(),type,date:todayISO(),time,calories:Number($("mealCalories").value),protein:Number($("mealProtein").value),estimated:true,createdAt:new Date().toISOString()});
+  $("foodName").value="";$("mealCalories").value="";$("mealProtein").value="";
   await render();
 });
 $("mealList").addEventListener("click",async e=>{
+  const editId=e.target.closest("[data-edit-meal]")?.dataset.editMeal;
   const deleteId=e.target.dataset.deleteMeal, saveId=e.target.dataset.saveFavorite;
+  if(editId){
+    const meal=(await all("meals")).find(m=>m.id===Number(editId));if(!meal)return;
+    const form=$("mealEditForm");
+    form.elements.id.value=meal.id;form.elements.food.value=meal.food||"";
+    form.elements.date.value=meal.date||todayISO();form.elements.time.value=meal.time||"12:00";
+    form.elements.type.value=meal.type||"Lunch";form.elements.calories.value=meal.calories??0;
+    form.elements.protein.value=meal.protein??0;$("mealEditDialog").showModal();return;
+  }
   if(deleteId){if(confirm("Delete this meal entry?")){await remove("meals",deleteId);render();}}
   if(saveId){const meal=(await all("meals")).find(m=>m.id===Number(saveId));if(meal){const existing=await all("favorites");if(existing.some(f=>f.food===meal.food)){alert("This meal is already in your favourites.");return;}await add("favorites",{food:meal.food,calories:Number(meal.calories),protein:Number(meal.protein),estimated:!!meal.estimated});render();}}
 });
+$("mealEditForm").addEventListener("submit",async e=>{
+  e.preventDefault();const form=e.currentTarget,data=new FormData(form);
+  const id=Number(data.get("id")),old=(await all("meals")).find(m=>m.id===id);if(!old)return;
+  const food=String(data.get("food")||"").trim();if(!food){alert("Please enter a meal description.");return;}
+  const calories=Number(data.get("calories")),protein=Number(data.get("protein"));
+  if(!Number.isFinite(calories)||calories<0||!Number.isFinite(protein)||protein<0){alert("Please enter valid nutrition values.");return;}
+  await put("meals",{...old,food,date:String(data.get("date")||todayISO()),time:String(data.get("time")||"12:00"),type:String(data.get("type")||"Lunch"),calories,protein,estimated:true});
+  $("mealEditDialog").close();await render();
+});
+$("mealEditCancel").addEventListener("click",()=>$("mealEditDialog").close());
 $("plannedWorkoutForm").addEventListener("submit",async e=>{e.preventDefault();const data=new FormData(e.currentTarget);const name=String(data.get("name")||"").trim();if(!name)return;await add("mealPrep",{kind:"workout",name,date:String(data.get("date")||todayISO()),time:String(data.get("time")||""),notes:String(data.get("notes")||""),createdAt:new Date().toISOString()});e.currentTarget.reset();e.currentTarget.elements.date.value=todayISO();await render();});
 $("mealPrepForm").addEventListener("submit",async e=>{
 e.preventDefault();const form=e.currentTarget,data=new FormData(form),recipeId=String(data.get("recipeId")||"").trim(),note=String(data.get("note")||"").trim();
