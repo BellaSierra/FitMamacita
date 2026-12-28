@@ -33,8 +33,13 @@
         <div class="smart-entry-heading"><label for="quickMealText">Describe your meal</label><span class="ai-tag">✦ AI</span></div>
         <div class="smart-entry-input"><textarea id="quickMealText" rows="1" placeholder="What did you eat? e.g. salmon, potatoes and carrots"></textarea><button id="estimateMealBtn" class="button button-secondary" type="button">Estimate</button></div>
         <div class="meal-photo-entry">
-          <label for="mealPhotoFile">Or take / upload a meal photo</label>
-          <input id="mealPhotoFile" type="file" accept="image/jpeg,image/png,image/webp">
+          <label>Or add a meal photo</label>
+          <div class="meal-photo-sources">
+            <label class="photo-source-button" for="mealPhotoCameraFile"><span class="photo-source-icon" aria-hidden="true">📷</span><span><strong>Take photo</strong><small>Open camera</small></span></label>
+            <input id="mealPhotoCameraFile" class="visually-hidden-file" type="file" accept="image/*" capture="environment">
+            <label class="photo-source-button" for="mealPhotoGalleryFile"><span class="photo-source-icon" aria-hidden="true">🖼️</span><span><strong>Choose from gallery</strong><small>Select an existing photo</small></span></label>
+            <input id="mealPhotoGalleryFile" class="visually-hidden-file" type="file" accept="image/*">
+          </div>
           <button id="estimateMealPhotoBtn" class="button button-secondary" type="button">✦ Recognise photo</button>
           <p id="mealPhotoStatus" class="muted small" aria-live="polite">AI will suggest foods and portions for you to review.</p>
         </div>
