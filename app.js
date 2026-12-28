@@ -334,10 +334,17 @@ async function showMealEstimate() {
   } finally {
     button.disabled=false;
     button.textContent="✦ Estimate with AI";
+    if($("mealCalories").value||$("mealProtein").value)$("manualMealDetails").open=true;
   }
 }
 
 $("estimateMealBtn").addEventListener("click",showMealEstimate);
+document.querySelectorAll("[data-meal-mode]").forEach(button=>button.addEventListener("click",()=>{
+ const mode=button.dataset.mealMode;
+ document.querySelectorAll("[data-meal-mode]").forEach(item=>{const active=item===button;item.classList.toggle("active",active);item.setAttribute("aria-pressed",String(active));});
+ $("mealDescribePanel").hidden=mode!=="describe";$("mealPhotoPanel").hidden=mode!=="photo";
+}));
+
 
 async function showMealPhotoEstimate(){
  const button=$("estimateMealPhotoBtn"),status=$("mealPhotoStatus"),file=$("mealPhotoGalleryFile").files?.[0]||$("mealPhotoCameraFile").files?.[0];
@@ -357,7 +364,7 @@ async function showMealPhotoEstimate(){
   $("foodName").value=found.map(x=>Math.round(x.amount)+" g "+x.name).join(", ");
   $("mealCalories").value=Math.round(kcal);$("mealProtein").value=protein.toFixed(1);
   $("estimateResults").innerHTML='<div class="estimate-summary"><strong>Photo estimate: '+Math.round(kcal)+' kcal · '+protein.toFixed(1)+' g protein</strong></div><ul>'+found.map(x=>'<li>'+escapeHTML(x.name)+' ('+Math.round(x.amount)+' g): '+Math.round(x.kcal)+' kcal · '+x.protein.toFixed(1)+' g protein</li>').join("")+'</ul><p class="muted small">'+escapeHTML(data.notes||"Food and portion sizes are AI estimates. Please review and correct them before saving.")+'</p><p class="muted small">Nothing has been saved yet. Check ingredients, portion sizes, oils and sauces, then press Add meal.</p>';
-  status.textContent="Photo analysed. Review the suggested foods and portions below.";status.className="small import-success";
+  status.textContent="Photo analysed. Review the suggested foods and portions below.";status.className="small import-success";$("manualMealDetails").open=true;
  }catch(error){
   status.textContent=error.message||"Could not analyse this photo. You can describe the meal instead.";status.className="small warning";
  }finally{
