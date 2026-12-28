@@ -335,3 +335,18 @@ main{padding-bottom:16px}
 .manual-meal-details[open]>summary{margin:0 -12px 10px;background:#fff4f8;border-bottom:1px solid #f0dce5}
 .manual-meal-details form{padding:0;border:0;background:transparent}
 @media(max-width:390px){.meal-entry-card .smart-entry-input{grid-template-columns:1fr}.meal-entry-card .smart-entry-input .button{min-height:42px}}
+
+
+/* Progressive disclosure for planner and daily tracking */
+.planner-add-accordion{display:grid;gap:11px}
+.planner-add-accordion>summary,.tracking-accordion>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;color:var(--wine);font-weight:800}
+.planner-add-accordion>summary::-webkit-details-marker,.tracking-accordion>summary::-webkit-details-marker{display:none}
+.planner-add-accordion>summary:after,.tracking-accordion>summary:after{content:"＋";flex:0 0 auto;color:#a15a77;font-size:1rem}
+.planner-add-accordion[open]>summary:after,.tracking-accordion[open]>summary:after{content:"−"}
+.planner-add-accordion>summary strong{font-size:.88rem}
+.planner-add-accordion>summary small{font-size:.66rem;font-weight:600;color:#9b8490;text-align:right}
+.tracking-accordion{display:grid;gap:12px;padding:12px;border:1px solid #efdee5;border-radius:14px;background:#fff9fb}
+.tracking-accordion>summary{font-size:.82rem}
+.tracking-accordion[open]>summary{padding-bottom:9px;border-bottom:1px solid #f0dce5}
+.tracking-accordion .inline-form{margin:0}
+@media(max-width:390px){.planner-add-accordion>summary{align-items:flex-start}.planner-add-accordion>summary small{max-width:45%}}
