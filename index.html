@@ -159,8 +159,8 @@
         <div id="mealPrepCount" class="planner-count muted small">0 planned</div>
         <div id="mealPrepList" class="meal-prep-calendar"><p class="empty">Your planned meals and workouts will appear here.</p></div>
       </section>
-      <section class="planner-add-section">
-        <div class="section-title"><h3>＋ Add a meal</h3><span class="muted small">Cookbook or your own note</span></div>
+      <details class="planner-add-section planner-add-accordion">
+        <summary><strong>＋ Plan a meal</strong><small>Choose a recipe or add a note</small></summary>
         <form id="mealPrepForm" class="meal-prep-form">
           <label>Saved recipe (optional)<select id="mealPrepRecipe" name="recipeId"><option value="">Choose a recipe</option></select></label>
           <div class="prep-or">or add a meal note</div>
@@ -168,16 +168,16 @@
           <div class="form-grid meal-prep-fields"><label>Day<input name="date" type="date" required></label><label>Servings<input name="servings" type="number" min="0.5" step="0.5" value="1"></label><label>Meal<select name="type"><option>Lunch</option><option>Dinner</option><option>Breakfast</option><option>Snack</option></select></label></div>
           <button class="button button-primary" type="submit">＋ Add meal to plan</button>
         </form>
-      </section>
-      <section class="planner-add-section">
-        <div class="section-title"><h3>＋ Plan a workout</h3><span class="muted small">Schedule your training</span></div>
+      </details>
+      <details class="planner-add-section planner-add-accordion">
+        <summary><strong>＋ Plan a workout</strong><small>Schedule your training</small></summary>
         <form id="plannedWorkoutForm" class="meal-prep-form planned-workout-form">
           <label>Workout<input name="name" maxlength="100" placeholder="e.g. Upper body + StairMaster" required></label>
           <div class="form-grid meal-prep-fields"><label>Day<input name="date" type="date" required></label><label>Time (optional)<input name="time" type="time"></label></div>
           <label>Notes (optional)<input name="notes" maxlength="160" placeholder="e.g. 40 min, focus on back"></label>
           <button class="button button-primary" type="submit">＋ Add workout to plan</button>
         </form>
-      </section>
+      </details>
     </section>
 
     <section class="today-card tab-panel" data-tab-panel="today" aria-labelledby="todayTitle">
@@ -198,10 +198,13 @@
       <div class="today-timeline"><div class="timeline-heading"><h3>Today's meals</h3><span class="timeline-hint">By meal time</span></div><div id="todayTimeline" class="timeline-list"><p class="empty">Nothing logged yet.</p></div></div>
     </section>
 <section class="card tab-panel today-tracking" data-tab-panel="today">
-<div class="section-title"><h2>Weight & workout log</h2><span class="pill">Daily tracking</span></div>
+<div class="section-title"><h2>Daily tracking</h2><span class="pill">Weight & workouts</span></div>
+<details class="tracking-accordion">
+<summary>＋ Log weight or workout</summary>
 <form id="weightForm" class="inline-form"><label>Weight (kg)<input id="weightValue" type="number" min="0" max="500" step="0.1" placeholder="76.0" required></label><label>Date<input id="weightDate" type="date" required></label><button class="button button-secondary" type="submit">＋ Save weight</button></form>
 <form id="workoutForm" class="inline-form today-workout-form"><label>Workout<input id="workoutName" maxlength="100" placeholder="Strength + StairMaster" required></label><label>Date<input id="workoutDate" type="date" required></label><button class="button button-secondary" type="submit">＋ Log workout</button></form>
 <p id="latestWeight" class="muted small">No weight entries yet.</p><div id="todayWorkoutList" class="simple-list"></div>
+</details>
 </section>
 
     <section class="activity-mini tab-panel" data-tab-panel="today">
