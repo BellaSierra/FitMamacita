@@ -340,7 +340,7 @@ async function showMealEstimate() {
 $("estimateMealBtn").addEventListener("click",showMealEstimate);
 
 async function showMealPhotoEstimate(){
- const button=$("estimateMealPhotoBtn"),status=$("mealPhotoStatus"),file=$("mealPhotoFile").files?.[0];
+ const button=$("estimateMealPhotoBtn"),status=$("mealPhotoStatus"),file=$("mealPhotoGalleryFile").files?.[0]||$("mealPhotoCameraFile").files?.[0];
  if(!file){status.textContent="Choose or take a meal photo first.";status.className="small warning";return;}
  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="Please use a JPG, PNG or WebP photo.";status.className="small warning";return;}
  if(file.size>10*1024*1024){status.textContent="Please choose a photo smaller than 10 MB.";status.className="small warning";return;}
@@ -364,6 +364,8 @@ async function showMealPhotoEstimate(){
   button.disabled=false;button.textContent="✦ Recognise photo";
  }
 }
+$("mealPhotoCameraFile").addEventListener("change",()=>{const camera=$("mealPhotoCameraFile"),gallery=$("mealPhotoGalleryFile");if(camera.files?.length){gallery.value="";$("mealPhotoStatus").textContent="Camera photo selected: "+camera.files[0].name;}});
+$("mealPhotoGalleryFile").addEventListener("change",()=>{const gallery=$("mealPhotoGalleryFile"),camera=$("mealPhotoCameraFile");if(gallery.files?.length){camera.value="";$("mealPhotoStatus").textContent="Gallery photo selected: "+gallery.files[0].name;}});
 $("estimateMealPhotoBtn").addEventListener("click",showMealPhotoEstimate);
 
 $("mealForm").addEventListener("submit",async e=>{
