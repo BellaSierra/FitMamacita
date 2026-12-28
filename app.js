@@ -320,7 +320,6 @@ async function showMealEstimate() {
     $("foodName").value=found.map(x=>`${Math.round(x.amount)} g ${x.name}`).join(", ");
     $("mealCalories").value=Math.round(kcal);
     $("mealProtein").value=protein.toFixed(1);
-    $("estimated").checked=true;
     $("estimateResults").innerHTML=`<div class="estimate-summary"><strong>AI estimate: ${Math.round(kcal)} kcal · ${protein.toFixed(1)} g protein</strong></div><ul>${found.map(x=>`<li>${escapeHTML(x.name)} (${Math.round(x.amount)} g): ${Math.round(x.kcal)} kcal · ${x.protein.toFixed(1)} g protein</li>`).join("")}</ul><p class="muted small">${escapeHTML(data.notes||"All values are estimates. Please review portions and nutrition before saving.")}</p><p class="muted small">AI estimates can be inaccurate. Check cooking oil, sauces, brands and preparation. Nothing is saved until you press Add meal.</p>`;
   } catch(error) {
     const {found,unknown}=parseMealText(raw);
@@ -343,8 +342,8 @@ $("mealForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const time = $("mealTime").value || nowTime();
   const type = time < "12:00" ? "Breakfast" : time < "14:00" ? "Lunch" : time < "19:00" ? "Snack" : "Dinner";
-  await add("meals",{food:$("foodName").value.trim(),type,date:todayISO(),time,calories:Number($("mealCalories").value),protein:Number($("mealProtein").value),estimated:$("estimated").checked,createdAt:new Date().toISOString()});
-  $("foodName").value="";$("mealCalories").value="";$("mealProtein").value="";$("estimated").checked=false;
+  await add("meals",{food:$("foodName").value.trim(),type,date:todayISO(),time,calories:Number($("mealCalories").value),protein:Number($("mealProtein").value),estimated:true,createdAt:new Date().toISOString()});
+  $("foodName").value="";$("mealCalories").value="";$("mealProtein").value="";
   await render();
 });
 $("mealList").addEventListener("click",async e=>{
