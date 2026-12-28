@@ -78,8 +78,22 @@
       <section class="recipe-import">
         <div class="recipe-import-head"><div><strong>Import a recipe</strong><p class="muted small">Use a photo, website link or copied recipe.</p></div><button id="toggleRecipeImport" class="button button-secondary" type="button" aria-expanded="false">＋ Import</button></div>
         <div id="recipeImportPanel" hidden>
-          <label>Import from<select id="recipeSourceType"><option value="image">Photo or screenshot</option><option value="url">Recipe website link</option><option value="text">Pasted recipe text</option></select></label>
-          <div id="recipeImageSource"><label>Choose a recipe photo<input id="recipeImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="muted small">Clear image, maximum 5 MB.</p></div>
+          <label>How would you like to add the recipe?</label>
+          <select id="recipeSourceType" class="visually-hidden-select" aria-label="Recipe import method"><option value="image">Photo or screenshot</option><option value="url">Recipe website link</option><option value="text">Pasted recipe text</option></select>
+          <div class="recipe-import-sources" role="group" aria-label="Choose recipe import method">
+            <button class="recipe-source-card active" type="button" data-recipe-source="image" aria-pressed="true"><span class="recipe-source-icon">📷</span><strong>Photo</strong><small>Camera or gallery</small></button>
+            <button class="recipe-source-card" type="button" data-recipe-source="url" aria-pressed="false"><span class="recipe-source-icon">🔗</span><strong>Website</strong><small>Paste a recipe link</small></button>
+            <button class="recipe-source-card" type="button" data-recipe-source="text" aria-pressed="false"><span class="recipe-source-icon">📝</span><strong>Text</strong><small>Paste a recipe</small></button>
+          </div>
+          <div id="recipeImageSource">
+            <div class="meal-photo-sources recipe-photo-sources">
+              <label class="photo-source-button" for="recipeCameraFile"><span class="photo-source-icon">📷</span><span><strong>Take photo</strong><small>Open camera</small></span></label>
+              <input id="recipeCameraFile" class="visually-hidden-file" type="file" accept="image/*" capture="environment">
+              <label class="photo-source-button" for="recipeGalleryFile"><span class="photo-source-icon">🖼️</span><span><strong>Choose from gallery</strong><small>Existing photo</small></span></label>
+              <input id="recipeGalleryFile" class="visually-hidden-file" type="file" accept="image/*">
+            </div>
+            <p id="recipeImageStatus" class="muted small">Clear image, maximum 5 MB.</p>
+          </div>
           <div id="recipeUrlSource" hidden><label>Recipe website URL<input id="recipeUrl" type="url" inputmode="url" placeholder="https://example.com/recipe"></label></div>
           <div id="recipeTextSource" hidden><label>Paste the recipe<textarea id="recipeText" rows="5" placeholder="Paste ingredients, quantities and preparation…"></textarea></label></div>
           <button id="importRecipeBtn" class="button button-primary" type="button">✦ Extract recipe with AI</button>
