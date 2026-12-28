@@ -326,7 +326,7 @@ async function showMealEstimate() {
     if(found.length){
       const kcal=found.reduce((s,x)=>s+x.kcal,0), protein=found.reduce((s,x)=>s+x.protein,0);
       $("foodName").value=found.map(x=>`${Math.round(x.amount)} g ${x.name}`).join(", ");
-      $("mealCalories").value=Math.round(kcal); $("mealProtein").value=protein.toFixed(1); $("estimated").checked=true;
+      $("mealCalories").value=Math.round(kcal); $("mealProtein").value=protein.toFixed(1);
       $("estimateResults").innerHTML=`<p class="warning">AI unavailable: ${escapeHTML(error.message)}. Showing the basic offline estimate instead.</p><div class="estimate-summary"><strong>${Math.round(kcal)} kcal · ${protein.toFixed(1)} g protein</strong></div><ul>${found.map(x=>`<li>${escapeHTML(x.name)} (${Math.round(x.amount)} g): ${Math.round(x.kcal)} kcal · ${x.protein.toFixed(1)} g protein</li>`).join("")}</ul>${unknown.length?`<p class="warning">Not recognised: ${unknown.map(escapeHTML).join(", ")}</p>`:""}`;
     } else {
       $("estimateResults").innerHTML=`<p class="warning">AI connection failed: ${escapeHTML(error.message)}. Please check your connection or enter nutrition values manually.</p>`;
