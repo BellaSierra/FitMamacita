@@ -250,6 +250,23 @@
     </section>
     </section>
 
+    <section class="card tab-panel body-measurements-card" data-tab-panel="progress" id="bodyMeasurementsCard">
+      <div class="section-title"><div><h2>Body measurements</h2><p class="muted small">Track four areas every two weeks.</p></div><span class="pill">cm</span></div>
+      <div id="measurementNextNote" class="measurement-next-note" aria-live="polite">Next measurement: 12 Jan 2027</div>
+      <form id="measurementForm" class="measurement-form">
+        <label>Date<input name="date" type="date" value="2026-12-29" required></label>
+        <div class="measurement-grid">
+          <label>Waist<input name="waist" type="number" min="1" max="300" step="0.1" value="77" placeholder="cm" required></label>
+          <label>Abdomen · navel<input name="abdomen" type="number" min="1" max="300" step="0.1" value="87" placeholder="cm" required></label>
+          <label>Hips<input name="hips" type="number" min="1" max="300" step="0.1" value="116" placeholder="cm" required></label>
+          <label>Thigh · one side<input name="thigh" type="number" min="1" max="200" step="0.1" value="67" placeholder="cm" required></label>
+        </div>
+        <button class="button button-primary" type="submit">＋ Save measurements</button>
+      </form>
+      <div class="measurement-history-heading"><strong>Measurement history</strong><span class="muted small">Your progress over time</span></div>
+      <div id="measurementHistory" class="measurement-history"><p class="empty">Save your first measurement to start tracking.</p></div>
+    </section>
+
     <section class="card monthly-summary tab-panel" data-tab-panel="progress">
       <div class="section-title"><h2>Monthly overview</h2><span id="monthLabel" class="pill">This month</span></div>
       <div class="monthly-stats monthly-progress-stats"><article><span>Weight change</span><strong id="monthWeightChange">—</strong><small id="monthWeightNote">No entries this month</small></article><article><span>Training</span><strong id="monthWorkoutCount">0</strong><small>workouts logged</small></article></div>
