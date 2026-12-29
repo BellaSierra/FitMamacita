@@ -1,6 +1,6 @@
 const DB_NAME = "fitmamacita-db";
 const AI_ENDPOINT = "https://fitmamacita-ai.isabellaegli.workers.dev";
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 let db;
 let currentWeekOffset = 0;
 let deferredInstallPrompt = null;
@@ -18,7 +18,7 @@ const openDB = () => new Promise((resolve,reject) => {
   const req = indexedDB.open(DB_NAME,DB_VERSION);
   req.onupgradeneeded = () => {
     const database = req.result;
-    for (const store of ["meals","weights","workouts","favorites","recipes","mealPrep"]) {
+    for (const store of ["meals","weights","workouts","favorites","recipes","mealPrep","measurements"]) {
       if (!database.objectStoreNames.contains(store)) database.createObjectStore(store,{keyPath:"id",autoIncrement:true});
     }
   };
@@ -190,6 +190,17 @@ async function render() {
       </details>
     </details>
   </article>`).join("") : `<p class="empty">${recipes.length?"No recipes match these filters.":"Your cookbook is empty. Add your first recipe above."}</p>`;
+  const measurements=(await all("measurements")).sort((a,b)=>a.date.localeCompare(b.date));
+  const latestMeasurement=measurements[measurements.length-1];
+  const nextMeasurementDate=latestMeasurement?addDays(latestMeasurement.date,14):"2027-01-12";
+  $("measurementNextNote").textContent="Next measurement: "+fmtDate(nextMeasurementDate,{day:"numeric",month:"short",year:"numeric"})+" · every 2 weeks";
+  if(latestMeasurement){
+    const form=$("measurementForm");
+    form.elements.date.value=todayISO();
+    for(const field of ["waist","abdomen","hips","thigh"]) form.elements[field].value=latestMeasurement[field];
+  }
+  $("measurementHistory").innerHTML=measurements.length?measurements.slice().reverse().map(m=>'<article class="measurement-history-item"><div><strong>'+fmtDate(m.date,{day:"numeric",month:"short",year:"numeric"})+'</strong><small>Waist '+m.waist+' · Abdomen '+m.abdomen+' · Hips '+m.hips+' · Thigh '+m.thigh+' cm</small></div><button type="button" class="delete-btn" data-delete-measurement="'+m.id+'">Delete</button></article>').join(""):'<p class="empty">Save your first measurement to start tracking.</p>';
+
   $("latestWeight").textContent = weights.length ? `Latest entry: ${[...weights].sort((a,b)=>(b.date).localeCompare(a.date))[0].kg} kg` : "No weight entries yet.";
 
   const weightSeries=[...weights].sort((x,y)=>x.date.localeCompare(y.date));
@@ -596,6 +607,20 @@ $("favoritesList").addEventListener("click",async e=>{
   if(deleteId&&confirm("Remove this favourite?")){await remove("favorites",deleteId);render();}
 });
 $("repeatYesterdayBtn").addEventListener("click",async()=>{const yesterday=addDays(todayISO(),-1);const previous=(await all("meals")).filter(m=>m.date===yesterday);if(!previous.length){alert("There are no meals saved for yesterday.");return;}if(!confirm(`Copy ${previous.length} meal${previous.length===1?"":"s"} from yesterday to today? You can delete any you don't need.`))return;for(const m of previous){const copy={...m,date:todayISO(),createdAt:new Date().toISOString()};delete copy.id;await add("meals",copy);}await render();});
+$("measurementForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget;
+  const value={date:form.elements.date.value,waist:Number(form.elements.waist.value),abdomen:Number(form.elements.abdomen.value),hips:Number(form.elements.hips.value),thigh:Number(form.elements.thigh.value),createdAt:new Date().toISOString()};
+  if(!value.date||["waist","abdomen","hips","thigh"].some(k=>!Number.isFinite(value[k])||value[k]<=0)){alert("Please enter all four measurements.");return;}
+  await add("measurements",value);
+  form.elements.date.value=todayISO();
+  await render();
+  $("measurementNextNote").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+$("measurementHistory").addEventListener("click",async e=>{
+  const id=e.target.closest("[data-delete-measurement]")?.dataset.deleteMeasurement;
+  if(id&&confirm("Delete this measurement entry?")){await remove("measurements",id);await render();}
+});
 $("weightForm").addEventListener("submit",async e=>{e.preventDefault();await add("weights",{kg:Number($("weightValue").value),date:$("weightDate").value});$("weightValue").value="";render();});
 $("workoutForm").addEventListener("submit",async e=>{e.preventDefault();await add("workouts",{name:$("workoutName").value.trim(),date:$("workoutDate").value});$("workoutName").value="";render();});
 $("workoutList").addEventListener("click",async e=>{const id=e.target.dataset.deleteWorkout;if(id&&confirm("Delete this workout?")){await remove("workouts",id);render();}});
@@ -608,7 +633,7 @@ $("nextWeek").onclick=()=>{currentWeekOffset++;render();};
 $("thisWeek").onclick=()=>{currentWeekOffset=0;render();};
 
 $("exportBtn").onclick=async()=>{
-  const data={app:"FitMamacita",version:1,exportedAt:new Date().toISOString(),meals:await all("meals"),weights:await all("weights"),workouts:await all("workouts"),favorites:await all("favorites")};
+  const data={app:"FitMamacita",version:1,exportedAt:new Date().toISOString(),meals:await all("meals"),weights:await all("weights"),workouts:await all("workouts"),favorites:await all("favorites"),measurements:await all("measurements")};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=`fitmamacita-backup-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);
@@ -620,7 +645,7 @@ $("importFile").addEventListener("change",async e=>{
     const data=JSON.parse(await file.text());
     if(data.app!=="FitMamacita"||!Array.isArray(data.meals)||!Array.isArray(data.weights)||!Array.isArray(data.workouts))throw new Error("This doesn't look like a FitMamacita backup.");
     if(!confirm("Import this backup? Existing entries will be kept; imported entries will be added."))return;
-    for(const store of ["meals","weights","workouts","favorites"]){
+    for(const store of ["meals","weights","workouts","favorites","measurements"]){
       for(const item of (data[store]||[])){
         const copy={...item};delete copy.id;await add(store,copy);
       }
