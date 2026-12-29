@@ -375,3 +375,41 @@ form > .button{justify-self:start;width:auto;min-height:36px;padding:8px 13px;fo
 .measurement-grid{gap:8px}
 .measurement-grid input{padding:9px 10px}
 .measurement-form>.button{margin-top:1px}
+
+
+/* Seamless icon-only save actions */
+.save-icon-button{
+  display:inline-grid;
+  place-items:center;
+  justify-self:end;
+  align-self:end;
+  width:38px;
+  min-width:38px;
+  height:38px;
+  min-height:38px;
+  padding:0;
+  border:1px solid transparent;
+  border-radius:50%;
+  background:transparent;
+  color:var(--berry);
+  font:inherit;
+  font-size:1.25rem;
+  font-weight:650;
+  line-height:1;
+  cursor:pointer;
+  transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+.save-icon-button:hover,.save-icon-button:focus-visible{
+  background:var(--pink);
+  border-color:var(--line);
+  outline:none;
+}
+.save-icon-button:active{transform:scale(.94)}
+form > .save-icon-button{width:38px;min-height:38px;padding:0;font-size:1.25rem}
+.inline-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px}
+.inline-form > .save-icon-button{grid-column:auto}
+.measurement-form > .save-icon-button{margin-top:-2px}
+@media(max-width:390px){
+  .inline-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}
+  .inline-form .save-icon-button{width:36px;min-width:36px;height:36px;min-height:36px}
+}
