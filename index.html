@@ -250,6 +250,17 @@
     </section>
     </section>
 
+    <section class="card monthly-summary tab-panel" data-tab-panel="progress">
+      <div class="section-title"><h2>Monthly overview</h2><span id="monthLabel" class="pill">This month</span></div>
+      <div class="monthly-stats monthly-progress-stats"><article><span>Weight change</span><strong id="monthWeightChange">—</strong><small id="monthWeightNote">No entries this month</small></article><article><span>Training</span><strong id="monthWorkoutCount">0</strong><small>workouts logged</small></article></div>
+    </section>
+
+    <section class="card tab-panel analytics-panel" data-tab-panel="progress">
+<div class="section-title"><h2>Weight trend</h2><span class="pill">All weigh-ins</span></div>
+<div id="weightChart" class="progress-chart analytics-weight-chart"><p class="empty">Add weight entries to see your graph.</p></div>
+<div class="progress-chart-block analytics-training"><div class="section-title"><h3>Training activity</h3><span class="muted small">Last 8 weeks</span></div><div id="trainingChart" class="training-chart"><p class="empty">Log workouts to see your activity.</p></div></div>
+<div id="workoutList" class="simple-list"></div></section>
+
     <section class="card tab-panel body-measurements-card" data-tab-panel="progress" id="bodyMeasurementsCard">
       <div class="section-title"><div><h2>Body measurements</h2><p class="muted small">Track four areas every two weeks.</p></div><span class="pill">cm</span></div>
       <div id="measurementNextNote" class="measurement-next-note" aria-live="polite">Next measurement: 12 Jan 2027</div>
@@ -266,17 +277,6 @@
       <div class="measurement-history-heading"><strong>Measurement history</strong><span class="muted small">Your progress over time</span></div>
       <div id="measurementHistory" class="measurement-history"><p class="empty">Save your first measurement to start tracking.</p></div>
     </section>
-
-    <section class="card monthly-summary tab-panel" data-tab-panel="progress">
-      <div class="section-title"><h2>Monthly overview</h2><span id="monthLabel" class="pill">This month</span></div>
-      <div class="monthly-stats monthly-progress-stats"><article><span>Weight change</span><strong id="monthWeightChange">—</strong><small id="monthWeightNote">No entries this month</small></article><article><span>Training</span><strong id="monthWorkoutCount">0</strong><small>workouts logged</small></article></div>
-    </section>
-
-    <section class="card tab-panel analytics-panel" data-tab-panel="progress">
-<div class="section-title"><h2>Weight trend</h2><span class="pill">All weigh-ins</span></div>
-<div id="weightChart" class="progress-chart analytics-weight-chart"><p class="empty">Add weight entries to see your graph.</p></div>
-<div class="progress-chart-block analytics-training"><div class="section-title"><h3>Training activity</h3><span class="muted small">Last 8 weeks</span></div><div id="trainingChart" class="training-chart"><p class="empty">Log workouts to see your activity.</p></div></div>
-<div id="workoutList" class="simple-list"></div></section>
 
     <section class="card privacy-card tab-panel" data-tab-panel="progress">
       <div class="section-title"><h2>Your data</h2><span>🔐</span></div>
