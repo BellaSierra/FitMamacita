@@ -350,3 +350,19 @@ main{padding-bottom:16px}
 .tracking-accordion[open]>summary{padding-bottom:9px;border-bottom:1px solid #f0dce5}
 .tracking-accordion .inline-form{margin:0}
 @media(max-width:390px){.planner-add-accordion>summary{align-items:flex-start}.planner-add-accordion>summary small{max-width:45%}}
+
+/* Body measurement tracking */
+.body-measurements-card{display:grid;gap:12px}
+.measurement-next-note{padding:10px 12px;border-radius:12px;background:#fff4f7;border:1px solid #f0dce5;color:var(--wine);font-size:.8rem;font-weight:750}
+.measurement-form{gap:12px}
+.measurement-form>label{max-width:220px}
+.measurement-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.measurement-grid label{font-size:.75rem}
+.measurement-grid input{font-variant-numeric:tabular-nums}
+.measurement-history-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:4px;border-top:1px solid var(--line)}
+.measurement-history{display:grid;gap:8px}
+.measurement-history-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.measurement-history-item>div{display:grid;gap:3px}
+.measurement-history-item strong{font-size:.82rem;color:var(--wine)}
+.measurement-history-item small{font-size:.7rem;color:var(--muted);line-height:1.5}
+@media(max-width:390px){.measurement-grid{gap:8px}.measurement-grid input{padding:9px 8px;font-size:.85rem}}
