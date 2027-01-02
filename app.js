@@ -85,7 +85,8 @@ async function render() {
   $("coffeeAddBtn").disabled = coffeeCount >= 2;
   $("coffeeRemoveBtn").disabled = coffeeCount <= 0;
   const todayWorkoutExists = workouts.some(w=>w.date===today);
-  const fastingStartMeal = meals.filter(m=>m.date<today && m.time).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0];
+  const yesterday = addDays(today,-1);
+  const fastingStartMeal = meals.filter(m=>m.date===yesterday && m.time).sort((a,b)=>(b.time||"").localeCompare(a.time||""))[0];
   const firstMealToday = todayMeals.filter(m=>m.time).sort((a,b)=>a.time.localeCompare(b.time))[0];
   const fastingStatus = $("fastingStatus");
   if (todayWorkoutExists) {
