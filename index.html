@@ -32,6 +32,18 @@
       <summary><span>Food log</span><span id="entryCount" class="pill">0 entries</span></summary>
       <div id="mealList" class="meal-list"><p class="empty">No meals logged for this week yet.</p></div>
     </details>
+    <section class="card tab-panel daily-habits-card" data-tab-panel="today">
+      <div class="section-title"><h2>Daily habits</h2><span class="pill">Today</span></div>
+      <div class="habit-row">
+        <div><strong>Coffee</strong><small><span id="coffeeCount">0</span> / 2 cups</small></div>
+        <div class="habit-actions"><button id="coffeeRemoveBtn" type="button" aria-label="Remove one coffee" disabled>−</button><button id="coffeeAddBtn" type="button" aria-label="Log one coffee">＋</button></div>
+      </div>
+      <div class="habit-row fasting-row">
+        <div><strong>16-hour fasting</strong><small id="fastingStatus">Waiting for meal times…</small></div>
+        <span class="habit-icon">◷</span>
+      </div>
+      <p class="muted small habit-note">Fasting is checked from your last logged meal to your first meal today. The check is skipped on logged workout days.</p>
+    </section>
     <section class="card tab-panel active" data-tab-panel="today">
       <div class="smart-entry meal-entry-card">
         <div class="meal-entry-title"><div><p class="eyebrow">QUICK & EASY</p><h2>Add a meal</h2></div><span class="ai-tag">✦ AI</span></div>
