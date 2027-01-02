@@ -1,6 +1,6 @@
 const DB_NAME = "fitmamacita-db";
 const AI_ENDPOINT = "https://fitmamacita-ai.isabellaegli.workers.dev";
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 let db;
 let currentWeekOffset = 0;
 let deferredInstallPrompt = null;
@@ -18,7 +18,7 @@ const openDB = () => new Promise((resolve,reject) => {
   const req = indexedDB.open(DB_NAME,DB_VERSION);
   req.onupgradeneeded = () => {
     const database = req.result;
-    for (const store of ["meals","weights","workouts","favorites","recipes","mealPrep","measurements"]) {
+    for (const store of ["meals","weights","workouts","favorites","recipes","mealPrep","measurements","dailyHabits"]) {
       if (!database.objectStoreNames.contains(store)) database.createObjectStore(store,{keyPath:"id",autoIncrement:true});
     }
   };
@@ -64,7 +64,7 @@ const fmt = (n) => Math.round(n).toLocaleString();
 const pSortType = (type) => ({Breakfast:"1",Lunch:"2",Snack:"3",Dinner:"4"}[type]||"5");
 
 async function render() {
-  const [meals,weights,workouts,favorites,mealPrep] = await Promise.all([all("meals"),all("weights"),all("workouts"),all("favorites"),all("mealPrep")]);
+  const [meals,weights,workouts,favorites,mealPrep,dailyHabits] = await Promise.all([all("meals"),all("weights"),all("workouts"),all("favorites"),all("mealPrep"),all("dailyHabits")]);
   const dates = weekDates(), start = dates[0], end = dates[6];
   $("weekLabel").textContent = `${fmtDate(start,{day:"numeric",month:"short"})} – ${fmtDate(end,{day:"numeric",month:"short",year:"numeric"})}`;
 
@@ -79,6 +79,27 @@ async function render() {
 
   const today = todayISO();
   const todayMeals = meals.filter(m=>m.date===today);
+  const habit = dailyHabits.find(h=>h.date===today);
+  const coffeeCount = Number(habit?.coffeeCount||0);
+  $("coffeeCount").textContent = coffeeCount;
+  $("coffeeAddBtn").disabled = coffeeCount >= 2;
+  $("coffeeRemoveBtn").disabled = coffeeCount <= 0;
+  const todayWorkoutExists = workouts.some(w=>w.date===today);
+  const fastingStartMeal = meals.filter(m=>m.date<today && m.time).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time))[0];
+  const firstMealToday = todayMeals.filter(m=>m.time).sort((a,b)=>a.time.localeCompare(b.time))[0];
+  const fastingStatus = $("fastingStatus");
+  if (todayWorkoutExists) {
+    fastingStatus.textContent = "Sporttag — heute keine 16-Stunden-Fastenprüfung.";
+  } else if (fastingStartMeal) {
+    const startAt = new Date(fastingStartMeal.date+"T"+fastingStartMeal.time+":00");
+    const endAt = firstMealToday ? new Date(today+"T"+firstMealToday.time+":00") : new Date();
+    const hours = Math.max(0,(endAt-startAt)/3600000);
+    const elapsed = Math.floor(hours);
+    if (firstMealToday) fastingStatus.textContent = hours >= 16 ? "16 Stunden erreicht ✓" : "Fastenzeit: "+elapsed+" h — "+Math.max(0,16-elapsed)+" h bis zum 16-h-Ziel.";
+    else fastingStatus.textContent = "Fasten läuft: "+elapsed+" h von 16 h.";
+  } else {
+    fastingStatus.textContent = "Noch keine ausreichenden Essenszeiten für die Fastenprüfung.";
+  }
   const todayKcal = todayMeals.reduce((sum,m)=>sum+Number(m.calories||0),0);
   const todayProtein = todayMeals.reduce((sum,m)=>sum+Number(m.protein||0),0);
   const caloriePct = Math.min(100,todayKcal/1600*100);
@@ -349,6 +370,20 @@ async function showMealEstimate() {
   }
 }
 
+$("coffeeAddBtn").addEventListener("click",async()=>{
+  const habits=await all("dailyHabits");
+  const current=habits.find(h=>h.date===todayISO());
+  if(Number(current?.coffeeCount||0)>=2)return;
+  if(current)await put("dailyHabits",{...current,coffeeCount:Number(current.coffeeCount||0)+1});
+  else await add("dailyHabits",{date:todayISO(),coffeeCount:1});
+  await render();
+});
+$("coffeeRemoveBtn").addEventListener("click",async()=>{
+  const current=(await all("dailyHabits")).find(h=>h.date===todayISO());
+  if(!current||Number(current.coffeeCount||0)<=0)return;
+  await put("dailyHabits",{...current,coffeeCount:Number(current.coffeeCount||0)-1});
+  await render();
+});
 $("estimateMealBtn").addEventListener("click",showMealEstimate);
 document.querySelectorAll("[data-meal-mode]").forEach(button=>button.addEventListener("click",()=>{
  const mode=button.dataset.mealMode;
