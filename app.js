@@ -669,7 +669,7 @@ $("nextWeek").onclick=()=>{currentWeekOffset++;render();};
 $("thisWeek").onclick=()=>{currentWeekOffset=0;render();};
 
 $("exportBtn").onclick=async()=>{
-  const data={app:"FitMamacita",version:1,exportedAt:new Date().toISOString(),meals:await all("meals"),weights:await all("weights"),workouts:await all("workouts"),favorites:await all("favorites"),measurements:await all("measurements")};
+  const data={app:"FitMamacita",version:1,exportedAt:new Date().toISOString(),meals:await all("meals"),weights:await all("weights"),workouts:await all("workouts"),favorites:await all("favorites"),measurements:await all("measurements"),dailyHabits:await all("dailyHabits")};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),a=document.createElement("a");
   a.href=url;a.download=`fitmamacita-backup-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);
@@ -681,7 +681,7 @@ $("importFile").addEventListener("change",async e=>{
     const data=JSON.parse(await file.text());
     if(data.app!=="FitMamacita"||!Array.isArray(data.meals)||!Array.isArray(data.weights)||!Array.isArray(data.workouts))throw new Error("This doesn't look like a FitMamacita backup.");
     if(!confirm("Import this backup? Existing entries will be kept; imported entries will be added."))return;
-    for(const store of ["meals","weights","workouts","favorites","measurements"]){
+    for(const store of ["meals","weights","workouts","favorites","measurements","dailyHabits"]){
       for(const item of (data[store]||[])){
         const copy={...item};delete copy.id;await add(store,copy);
       }
