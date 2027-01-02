@@ -413,3 +413,19 @@ form > .save-icon-button{width:38px;min-height:38px;padding:0;font-size:1.25rem}
   .inline-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px}
   .inline-form .save-icon-button{width:36px;min-width:36px;height:36px;min-height:36px}
 }
+
+
+/* January daily habit tracker */
+.daily-habits-card{display:grid;gap:11px}
+.daily-habits-card .section-title{margin-bottom:0}
+.habit-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #efdee5;border-radius:13px;background:#fff9fb}
+.habit-row>div:first-child{display:grid;gap:3px;min-width:0}
+.habit-row strong{font-size:.82rem;color:var(--wine)}
+.habit-row small{font-size:.7rem;color:#967b88;line-height:1.4}
+.habit-actions{display:flex;align-items:center;gap:7px}
+.habit-actions button{width:34px;height:34px;border:1px solid #ead4df;border-radius:10px;background:#fff;color:var(--wine);font-size:1.05rem;font-weight:800}
+.habit-actions button:disabled{opacity:.35}
+.habit-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#f8eaf0;color:var(--wine);font-size:1.2rem}
+.habit-note{margin:0;line-height:1.45}
+.save-icon-button{background:#fff4f8;border-color:#efd9e3;box-shadow:0 1px 3px #5d26300a}
+.save-icon-button:hover,.save-icon-button:focus-visible{background:#f8e6ee;border-color:#d7a6ba}
